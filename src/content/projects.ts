@@ -7,6 +7,7 @@ import { projectsSchema, type Project } from "./schema";
 export const projects: Project[] = projectsSchema.parse([
   {
     slug: "pulse-check",
+    figure: "FIG.03",
     title: "Pulse Check",
     kind: "personal",
     status: "planned",
@@ -46,6 +47,7 @@ export const projects: Project[] = projectsSchema.parse([
   },
   {
     slug: "exbb",
+    figure: "FIG.02",
     title: "Excalidraw clone (exbb)",
     kind: "personal",
     status: "in-progress",
@@ -161,6 +163,7 @@ export const projects: Project[] = projectsSchema.parse([
   },
   {
     slug: "college-erp",
+    figure: "FIG.01",
     title: "College ERP",
     kind: "team",
     status: "done",

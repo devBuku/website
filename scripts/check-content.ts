@@ -52,12 +52,21 @@ function checkProject(project: Project) {
 }
 
 const projectSlugs = new Set<string>();
+const figureLabels = new Set<string>();
 
 for (const project of projects) {
   if (projectSlugs.has(project.slug)) {
     problems.push(`duplicate project slug: ${project.slug}`);
   }
   projectSlugs.add(project.slug);
+
+  if (project.figure !== null) {
+    if (figureLabels.has(project.figure)) {
+      problems.push(`duplicate figure label: ${project.figure}`);
+    }
+    figureLabels.add(project.figure);
+  }
+
   checkProject(project);
 }
 

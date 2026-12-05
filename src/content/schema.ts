@@ -74,6 +74,7 @@ export const projectSchema = z.object({
   links: projectLinksSchema,
   featured: z.boolean(),
   private: z.boolean(),
+  figure: z.string().min(1).nullable().default(null),
   contribution: z.string().min(1).nullable(),
   metrics: z.array(metricSchema),
   caseStudy: caseStudySchema,
@@ -134,6 +135,37 @@ export const homeSchema = z.object({
   }),
 });
 
+export const projectsIndexSchema = z.object({
+  kicker: z.string().min(1),
+  title: z.string().min(1),
+  note: z.string().min(1),
+  featuredLabel: z.string().min(1),
+  moreLabel: z.string().min(1),
+  caseStudyLabel: z.string().min(1),
+});
+
+export const caseStudyCopySchema = z.object({
+  backLabel: z.string().min(1),
+  stackLabel: z.string().min(1),
+  linksLabel: z.string().min(1),
+  metricsLabel: z.string().min(1),
+  contributionLabel: z.string().min(1),
+  problemLabel: z.string().min(1),
+  architectureLabel: z.string().min(1),
+  hardPartLabel: z.string().min(1),
+  changesLabel: z.string().min(1),
+  figureLabel: z.string().min(1),
+  figurePending: z.string().min(1),
+  privateMessage: z.string().min(1),
+  previousLabel: z.string().min(1),
+  nextLabel: z.string().min(1),
+});
+
+export const projectsCopySchema = z.object({
+  index: projectsIndexSchema,
+  caseStudy: caseStudyCopySchema,
+});
+
 export type SiteLink = z.infer<typeof siteLinkSchema>;
 export type NavItem = z.infer<typeof navItemSchema>;
 export type Metric = z.infer<typeof metricSchema>;
@@ -142,3 +174,4 @@ export type Skill = z.infer<typeof skillSchema>;
 export type SkillArea = z.infer<typeof skillAreaSchema>;
 export type Site = z.infer<typeof siteSchema>;
 export type Home = z.infer<typeof homeSchema>;
+export type ProjectsCopy = z.infer<typeof projectsCopySchema>;

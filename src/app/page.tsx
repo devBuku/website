@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ActionLink } from "@/components/action-link";
+import { FeaturedGrid } from "@/components/featured-grid";
 import { MetricCallout } from "@/components/metric-callout";
-import { ProjectCard } from "@/components/project-card";
 import { Section } from "@/components/section";
 import { Tag } from "@/components/tag";
 import { home } from "@/content/home";
@@ -17,14 +17,6 @@ const homeAreas = skillAreas.filter((area) => area.onHome);
 const metrics = featuredProjects.flatMap((project) =>
   project.metrics.map((metric) => ({ project: project.title, metric })),
 );
-
-const bentoSpans = [
-  "lg:col-span-7",
-  "lg:col-span-5",
-  "lg:col-span-5",
-  "lg:col-span-7",
-  "lg:col-span-12",
-];
 
 function areaStatus(area: SkillArea): "using" | "learning" | null {
   if (area.skills.some((skill) => skill.status === "using")) {
@@ -138,16 +130,8 @@ export default function Home() {
         title={home.projects.title}
         note={home.projects.note}
       >
-        <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-12">
-          {featuredProjects.map((project, index) => (
-            <ProjectCard
-              key={project.slug}
-              project={project}
-              className={`${bentoSpans[index] ?? "lg:col-span-6"} ${
-                index === featuredProjects.length - 1 ? "sm:col-span-2" : ""
-              }`}
-            />
-          ))}
+        <div className="mt-10 sm:mt-14">
+          <FeaturedGrid projects={featuredProjects} />
         </div>
 
         <div className="mt-6 flex justify-end">
