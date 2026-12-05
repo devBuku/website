@@ -21,8 +21,16 @@ export const site = {
     external: true,
   },
   linkedin: { status: "placeholder" },
-  email: { status: "placeholder" },
-  resume: { status: "placeholder" },
+  email: {
+    status: "live",
+    href: "mailto:shubhayanbagchi30@gmail.com",
+    external: false,
+  },
+  resume: {
+    status: "live",
+    href: "/resume.pdf",
+    external: false,
+  },
 } as const satisfies {
   name: string;
   location: string;
