@@ -107,6 +107,33 @@ export const siteSchema = z.object({
   resume: siteLinkSchema,
 });
 
+export const sectionCopySchema = z.object({
+  kicker: z.string().min(1),
+  title: z.string().min(1),
+  note: z.string().min(1),
+});
+
+export const homeSchema = z.object({
+  hero: z.object({
+    kicker: z.string().min(1),
+    tagline: z.string().min(1),
+    primaryAction: z.string().min(1),
+    secondaryAction: z.string().min(1),
+  }),
+  work: sectionCopySchema,
+  projects: sectionCopySchema.extend({
+    moreLabel: z.string().min(1),
+  }),
+  metrics: sectionCopySchema,
+  contact: z.object({
+    kicker: z.string().min(1),
+    title: z.string().min(1),
+    note: z.string().min(1),
+    githubLabel: z.string().min(1),
+    resumeLabel: z.string().min(1),
+  }),
+});
+
 export type SiteLink = z.infer<typeof siteLinkSchema>;
 export type NavItem = z.infer<typeof navItemSchema>;
 export type Metric = z.infer<typeof metricSchema>;
@@ -114,3 +141,4 @@ export type Project = z.infer<typeof projectSchema>;
 export type Skill = z.infer<typeof skillSchema>;
 export type SkillArea = z.infer<typeof skillAreaSchema>;
 export type Site = z.infer<typeof siteSchema>;
+export type Home = z.infer<typeof homeSchema>;

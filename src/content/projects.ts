@@ -182,7 +182,12 @@ export const projects: Project[] = projectsSchema.parse([
       "Zod",
       "JWT",
     ],
-    links: { repo: null, demo: null, docs: null, note: null },
+    links: {
+      repo: null,
+      demo: null,
+      docs: null,
+      note: "Private repo; walkthrough on request.",
+    },
     featured: true,
     private: true,
     contribution:
