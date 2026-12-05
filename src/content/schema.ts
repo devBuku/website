@@ -1,0 +1,116 @@
+import { z } from "zod";
+
+export const slugSchema = z
+  .string()
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "use lowercase words separated by single hyphens",
+  );
+
+/**
+ * A link is either live or explicitly unknown. Unknown links render as TBD
+ * and must never be replaced with a guessed URL.
+ */
+export const siteLinkSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("live"),
+    href: z.string().min(1),
+    external: z.boolean(),
+  }),
+  z.object({ status: z.literal("placeholder") }),
+]);
+
+export const navItemSchema = z.object({
+  label: z.string().min(1),
+  href: z.string().min(1),
+});
+
+export const metricSchema = z
+  .object({
+    label: z.string().min(1),
+    value: z.string().min(1).nullable(),
+    unit: z.string().min(1).nullable(),
+    status: z.enum(["measured", "placeholder"]),
+  })
+  .superRefine((metric, ctx) => {
+    if (metric.status === "measured" && metric.value === null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["value"],
+        message: "a measured metric needs a value",
+      });
+    }
+
+    if (metric.status === "placeholder" && metric.value !== null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["value"],
+        message: "a placeholder metric must not carry a number",
+      });
+    }
+  });
+
+export const projectLinksSchema = z.object({
+  repo: z.url().nullable(),
+  demo: z.url().nullable(),
+  docs: z.url().nullable(),
+  note: z.string().min(1).nullable(),
+});
+
+export const caseStudySchema = z.object({
+  problem: z.string().min(1).nullable(),
+  architecture: z.string().min(1).nullable(),
+  hardPart: z.string().min(1).nullable(),
+  changes: z.string().min(1).nullable(),
+});
+
+export const projectSchema = z.object({
+  slug: slugSchema,
+  title: z.string().min(1),
+  kind: z.enum(["personal", "team", "hackathon"]),
+  status: z.enum(["planned", "in-progress", "done", "unknown"]),
+  summary: z.string().min(1),
+  stack: z.array(z.string().min(1)),
+  links: projectLinksSchema,
+  featured: z.boolean(),
+  private: z.boolean(),
+  contribution: z.string().min(1).nullable(),
+  metrics: z.array(metricSchema),
+  caseStudy: caseStudySchema,
+});
+
+export const projectsSchema = z.array(projectSchema);
+
+export const skillSchema = z.object({
+  name: z.string().min(1),
+  status: z.enum(["using", "learning"]).nullable(),
+});
+
+export const skillAreaSchema = z.object({
+  slug: slugSchema,
+  title: z.string().min(1),
+  description: z.string().min(1),
+  onHome: z.boolean(),
+  skills: z.array(skillSchema),
+});
+
+export const skillAreasSchema = z.array(skillAreaSchema);
+
+export const siteSchema = z.object({
+  name: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  location: z.string().min(1),
+  github: siteLinkSchema,
+  linkedin: siteLinkSchema,
+  email: siteLinkSchema,
+  resume: siteLinkSchema,
+});
+
+export type SiteLink = z.infer<typeof siteLinkSchema>;
+export type NavItem = z.infer<typeof navItemSchema>;
+export type Metric = z.infer<typeof metricSchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type Skill = z.infer<typeof skillSchema>;
+export type SkillArea = z.infer<typeof skillAreaSchema>;
+export type Site = z.infer<typeof siteSchema>;

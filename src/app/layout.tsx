@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { site } from "@/content/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,10 +27,10 @@ const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t===
 
 export const metadata: Metadata = {
   title: {
-    default: "Shubhayan Bagchi",
-    template: "%s — Shubhayan Bagchi",
+    default: site.title,
+    template: `%s — ${site.name}`,
   },
-  description: "Portfolio and notes by Shubhayan Bagchi.",
+  description: site.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

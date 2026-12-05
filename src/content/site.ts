@@ -1,19 +1,20 @@
-export type SiteLink =
-  | { status: "live"; href: string; external: boolean }
-  | { status: "placeholder" };
+import {
+  navItemSchema,
+  siteSchema,
+  type NavItem,
+  type SiteLink,
+} from "./schema";
 
-export type NavItem = {
-  label: string;
-  href: string;
-};
+export type { SiteLink };
 
 /**
- * Interim site facts for the layout shell. Phase 2 replaces this file with a
- * Zod-validated version; values that are unknown stay placeholders so they
- * render as TBD instead of made-up links.
+ * Site-level facts. LinkedIn is still unknown, so it stays a placeholder and
+ * renders as TBD rather than a guessed profile URL.
  */
-export const site = {
+export const site = siteSchema.parse({
   name: "Shubhayan Bagchi",
+  title: "Shubhayan Bagchi",
+  description: "Portfolio and notes by Shubhayan Bagchi.",
   location: "Kolkata, India",
   github: {
     status: "live",
@@ -31,21 +32,14 @@ export const site = {
     href: "/resume.pdf",
     external: false,
   },
-} as const satisfies {
-  name: string;
-  location: string;
-  github: SiteLink;
-  linkedin: SiteLink;
-  email: SiteLink;
-  resume: SiteLink;
-};
+});
 
-export const nav = [
+export const nav: NavItem[] = navItemSchema.array().parse([
   { label: "Home", href: "/" },
   { label: "Projects", href: "/projects" },
   { label: "Notes", href: "/notes" },
   { label: "About", href: "/about" },
-] as const satisfies readonly NavItem[];
+]);
 
 export const socialNav: readonly { label: string; link: SiteLink }[] = [
   { label: "GitHub", link: site.github },
