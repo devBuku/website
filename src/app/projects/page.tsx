@@ -5,8 +5,13 @@ import { Tag } from "@/components/tag";
 import { projects } from "@/content/projects";
 import { projectsCopy } from "@/content/projects-copy";
 import { KIND_LABEL, STATUS_LABEL } from "@/lib/labels";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = { title: projectsCopy.index.title };
+export const metadata = pageMetadata({
+  title: projectsCopy.index.title,
+  description: projectsCopy.index.note,
+  path: "/projects",
+});
 
 export default function ProjectsPage() {
   const featured = projects.filter((project) => project.featured);

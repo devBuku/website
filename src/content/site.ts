@@ -15,6 +15,7 @@ export const site = siteSchema.parse({
   name: "Shubhayan Bagchi",
   title: "Shubhayan Bagchi",
   description: "Portfolio and notes by Shubhayan Bagchi.",
+  url: "https://devbuku.vercel.app",
   location: "Kolkata, India",
   github: {
     status: "live",

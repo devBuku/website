@@ -5,12 +5,42 @@ import { MetricCallout } from "@/components/metric-callout";
 import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/section";
 import { Tag } from "@/components/tag";
+import { about } from "@/content/about";
 import { home } from "@/content/home";
 import { projects } from "@/content/projects";
 import type { SkillArea } from "@/content/schema";
 import { skillAreas } from "@/content/skills";
 import { site } from "@/content/site";
 import { SKILL_STATUS_LABEL, TBD } from "@/lib/labels";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata({
+  title: site.title,
+  description: site.description,
+  path: "/",
+  absoluteTitle: true,
+});
+
+const [addressLocality, addressCountry] = site.location.split(", ");
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": `${site.url}/#person`,
+  name: site.name,
+  url: site.url,
+  description: about.intro,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality,
+    addressCountry,
+  },
+  ...(site.email.status === "live"
+    ? { email: site.email.href.replace(/^mailto:/, "") }
+    : {}),
+  ...(site.github.status === "live" ? { sameAs: [site.github.href] } : {}),
+  knowsAbout: skillAreas.map((area) => area.title),
+};
 
 const featuredProjects = projects.filter((project) => project.featured);
 const homeAreas = skillAreas.filter((area) => area.onHome);
@@ -40,6 +70,12 @@ function emailAddress(): string {
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <section className="mx-auto w-full max-w-[1080px] px-6 pb-20 pt-20 sm:pb-28 sm:pt-28">
         <Reveal>
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">

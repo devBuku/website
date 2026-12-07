@@ -11,6 +11,7 @@ import { Tag } from "@/components/tag";
 import { projects } from "@/content/projects";
 import { projectsCopy } from "@/content/projects-copy";
 import { KIND_LABEL, STATUS_LABEL, TBD } from "@/lib/labels";
+import { pageMetadata } from "@/lib/metadata";
 
 export const ensureStatic = "navigation";
 
@@ -30,7 +31,11 @@ export async function generateMetadata({
     return { title: "Project" };
   }
 
-  return { title: project.title, description: project.summary };
+  return pageMetadata({
+    title: project.title,
+    description: project.summary,
+    path: `/projects/${project.slug}`,
+  });
 }
 
 export default async function ProjectPage({

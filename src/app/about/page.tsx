@@ -5,8 +5,13 @@ import { about } from "@/content/about";
 import { skillAreas } from "@/content/skills";
 import { site } from "@/content/site";
 import { SKILL_STATUS_LABEL, TBD } from "@/lib/labels";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = { title: about.title };
+export const metadata = pageMetadata({
+  title: about.title,
+  description: about.intro,
+  path: "/about",
+});
 
 export default function AboutPage() {
   const portraitSrc = about.portrait.placeholder ? null : about.portrait.src;

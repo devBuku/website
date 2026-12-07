@@ -4,7 +4,7 @@ import { nav, socialNav, site, type SiteLink } from "@/content/site";
 function FooterLink({ label, link }: { label: string; link: SiteLink }) {
   if (link.status === "placeholder") {
     return (
-      <span className="text-muted/70">
+      <span className="text-muted">
         {label}
         <span className="ml-1 text-[9px] tracking-normal">TBD</span>
       </span>

@@ -19,7 +19,7 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
 function LinkItem({ label, link }: { label: string; link: SiteLink }) {
   if (link.status === "placeholder") {
     return (
-      <span className="text-muted/70">
+      <span className="text-muted">
         {label}
         <span className="ml-1 align-super text-[9px] tracking-normal">TBD</span>
       </span>

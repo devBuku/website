@@ -1,8 +1,13 @@
 import { Reveal } from "@/components/reveal";
 import { Tag } from "@/components/tag";
 import { notesPage } from "@/content/notes";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = { title: notesPage.title };
+export const metadata = pageMetadata({
+  title: notesPage.title,
+  description: notesPage.note,
+  path: "/notes",
+});
 
 export default function NotesPage() {
   return (

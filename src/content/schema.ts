@@ -167,6 +167,7 @@ export const siteSchema = z.object({
   name: z.string().min(1),
   title: z.string().min(1),
   description: z.string().min(1),
+  url: z.url(),
   location: z.string().min(1),
   github: siteLinkSchema,
   linkedin: siteLinkSchema,
