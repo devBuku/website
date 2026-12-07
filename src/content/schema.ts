@@ -97,6 +97,72 @@ export const skillAreaSchema = z.object({
 
 export const skillAreasSchema = z.array(skillAreaSchema);
 
+export const aboutSchema = z
+  .object({
+    kicker: z.string().min(1),
+    title: z.string().min(1),
+    intro: z.string().min(1),
+    bio: z.array(z.string().min(1)).min(1),
+    education: z.object({
+      degree: z.string().min(1),
+      completed: z.string().min(1),
+    }),
+    roles: z.array(
+      z.object({
+        title: z.string().min(1),
+        org: z.string().min(1),
+      }),
+    ),
+    portrait: z
+      .object({
+        src: z.string().min(1).nullable(),
+        alt: z.string().min(1),
+        placeholder: z.boolean(),
+      })
+      .superRefine((portrait, ctx) => {
+        if (portrait.placeholder && portrait.src !== null) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["src"],
+            message: "a placeholder portrait must not have a source",
+          });
+        }
+
+        if (!portrait.placeholder && portrait.src === null) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["src"],
+            message: "a real portrait needs a source",
+          });
+        }
+      }),
+    labels: z.object({
+      bioLabel: z.string().min(1),
+      educationLabel: z.string().min(1),
+      degreeLabel: z.string().min(1),
+      completedLabel: z.string().min(1),
+      rolesLabel: z.string().min(1),
+      skillsLabel: z.string().min(1),
+      skillsTitle: z.string().min(1),
+      skillsNote: z.string().min(1),
+      resumeLabel: z.string().min(1),
+    }),
+  });
+
+export const noteTopicSchema = z.object({
+  slug: slugSchema,
+  title: z.string().min(1),
+  status: z.literal("writing-up-soon"),
+});
+
+export const notesPageSchema = z.object({
+  kicker: z.string().min(1),
+  title: z.string().min(1),
+  note: z.string().min(1),
+  statusLabel: z.string().min(1),
+  topics: z.array(noteTopicSchema).min(1),
+});
+
 export const siteSchema = z.object({
   name: z.string().min(1),
   title: z.string().min(1),
@@ -172,6 +238,9 @@ export type Metric = z.infer<typeof metricSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Skill = z.infer<typeof skillSchema>;
 export type SkillArea = z.infer<typeof skillAreaSchema>;
+export type About = z.infer<typeof aboutSchema>;
+export type NoteTopic = z.infer<typeof noteTopicSchema>;
+export type NotesPage = z.infer<typeof notesPageSchema>;
 export type Site = z.infer<typeof siteSchema>;
 export type Home = z.infer<typeof homeSchema>;
 export type ProjectsCopy = z.infer<typeof projectsCopySchema>;

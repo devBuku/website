@@ -1,3 +1,5 @@
+import { about } from "../src/content/about";
+import { notesPage } from "../src/content/notes";
 import { projects } from "../src/content/projects";
 import { skillAreas } from "../src/content/skills";
 import { nav, site } from "../src/content/site";
@@ -122,13 +124,26 @@ if (site.email.status === "live" && !site.email.href.startsWith("mailto:")) {
   problems.push("site: email link must be a mailto: address");
 }
 
+if (about.portrait.placeholder) {
+  placeholders.push("about: portrait TBD");
+}
+
+const topicSlugs = new Set<string>();
+
+for (const topic of notesPage.topics) {
+  if (topicSlugs.has(topic.slug)) {
+    problems.push(`duplicate note topic slug: ${topic.slug}`);
+  }
+  topicSlugs.add(topic.slug);
+}
+
 const skillCount = skillAreas.reduce(
   (total, area) => total + area.skills.length,
   0,
 );
 
 console.log(
-  `Content OK: ${projects.length} projects (${featured.length} featured), ${skillAreas.length} skill areas, ${skillCount} skills.`,
+  `Content OK: ${projects.length} projects (${featured.length} featured), ${skillAreas.length} skill areas, ${skillCount} skills, ${notesPage.topics.length} note topics.`,
 );
 console.log(`\nPlaceholders (${placeholders.length}):`);
 
