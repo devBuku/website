@@ -28,7 +28,10 @@ export async function generateMetadata({
   const project = projects.find((item) => item.slug === slug);
 
   if (!project) {
-    return { title: "Project" };
+    return {
+      title: "Page not found",
+      robots: { index: false, follow: false },
+    };
   }
 
   return pageMetadata({
