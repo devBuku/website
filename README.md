@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shubhayan Bagchi — portfolio
 
-## Getting Started
+Personal portfolio and notes site for Shubhayan Bagchi. Backend, fullstack and
+web developer roles.
 
-First, run the development server:
+Built with the Next.js App Router, TypeScript, Tailwind CSS and Zod. The design
+is monochrome, square-cornered and deliberately quiet: one 1px line colour, no
+gradients, shadows, emojis or icon libraries, and motion limited to a short
+opacity and 4px rise that respects `prefers-reduced-motion`.
+
+## Getting started
+
+Requires Node.js 20 or newer and pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Start the development server. |
+| `pnpm build` | Production build. |
+| `pnpm start` | Serve the production build. |
+| `pnpm lint` | ESLint. |
+| `pnpm typecheck` | TypeScript, no emit. |
+| `pnpm check:content` | Validate content and list every placeholder or TBD value. |
+| `pnpm test` | Run the Vitest suite once. |
+| `pnpm test:watch` | Run Vitest in watch mode. |
 
-## Learn More
+Before finishing any change, run `pnpm lint`, `pnpm typecheck`, `pnpm test` and
+`pnpm build`. `pnpm check:content` is useful whenever content changes.
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+src/
+  app/                  App Router routes
+    page.tsx            Home: hero, selected work, projects, metrics, contact
+    projects/           Index and per-project case studies
+    about/              Bio, portrait, education, roles, skills
+    notes/              Note topics (no articles published yet)
+    og/                 Generated 1200x630 Open Graph image
+    sitemap.ts          sitemap.xml from site content
+    robots.ts           robots.txt
+    layout.tsx          Fonts, theme script, header, footer, metadata base
+  components/           Server components; Reveal and ThemeToggle are client
+  content/              All facts and copy, each parsed by a Zod schema
+  lib/                  Labels, per-page metadata helper
+scripts/check-content.ts  Content and placeholder audit
+tests/                  Vitest tests for schemas, metric rendering and slugs
+public/                 Portrait, resume PDF, favicon
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Editing content
 
-## Deploy on Vercel
+All facts live in `src/content/*.ts` and are validated with Zod from
+`src/content/schema.ts`. Components read content; they never hard-code a project
+fact. If a value is unknown, keep it as an explicit placeholder and let the UI
+render `TBD` — never guess a number, date, link or role.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Projects** — `src/content/projects.ts`. Each project needs a lowercase
+  hyphenated `slug`, a `summary`, a `stack`, and a `caseStudy`. Projects appear
+  on `/projects/<slug>`, and every project is added to `generateStaticParams`.
+  Mark featured projects with `featured: true`; the home page and the projects
+  index use that flag.
+- **Metrics** — a measured metric needs a `value`; a placeholder metric must
+  have `value: null`. Placeholder metrics always render the `[placeholder]` tag.
+- **Skills** — `src/content/skills.ts`. Group skills into areas and set
+  `status` to `using`, `learning` or `null` for TBD. `onHome` chooses which areas
+  appear on the home page.
+- **Profile** — `src/content/about.ts` holds the bio, education, roles and
+  portrait metadata. `src/content/notes.ts` lists note topics; topics render as
+  "writing up soon" until an article route exists.
+- **Site settings** — `src/content/site.ts` holds the name, description, url,
+  location and links. `site.url` is the canonical origin used by the sitemap,
+  robots, canonical tags and the Open Graph image, so change it in one place
+  when the production domain changes.
+- **Resume** — `site.resume` points at `public/resume.pdf`. Replace that file to
+  update the linked CV.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Add or edit content and then run:
+
+```bash
+pnpm check:content
+pnpm test
+pnpm build
+```
+
+## Tests
+
+Vitest runs in a jsdom environment with React Testing Library:
+
+- `tests/schema.test.ts` — slug, metric, site link and about portrait rules.
+- `tests/metric-callout.test.tsx` — a placeholder metric renders the
+  `[placeholder]` tag; a measured metric renders its value without the tag.
+- `tests/projects.test.ts` — every project, including every featured one, has a
+  unique valid slug that `generateStaticParams` builds.
+
+## Deploy
+
+The site is set up for Vercel. Set `site.url` in `src/content/site.ts` to the
+production origin, then build and deploy:
+
+```bash
+pnpm build
+```
+
+On Vercel, the framework preset is Next.js; no extra configuration is needed.
+After deploying, check `/sitemap.xml`, `/robots.txt`, `/og` and a project page,
+and confirm both colour themes.
