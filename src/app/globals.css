@@ -109,6 +109,22 @@
   background-color: var(--surface);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  .js .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 200ms ease-out,
+      transform 200ms ease-out;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

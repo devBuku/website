@@ -6,6 +6,7 @@ import { FigureSlot } from "@/components/figure-slot";
 import { hasFigure, ProjectFigure } from "@/components/figures";
 import { MetricCallout } from "@/components/metric-callout";
 import { ProjectLinks } from "@/components/project-links";
+import { Reveal } from "@/components/reveal";
 import { Tag } from "@/components/tag";
 import { projects } from "@/content/projects";
 import { projectsCopy } from "@/content/projects-copy";
@@ -52,36 +53,39 @@ export default async function ProjectPage({
     <article>
       <header className="border-b border-line">
         <div className="mx-auto w-full max-w-[1080px] px-6 py-12 sm:py-16">
-          <Link
-            href="/projects"
-            className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors duration-150 ease-out hover:text-ink"
-          >
-            {copy.backLabel}
-          </Link>
+          <Reveal>
+            <Link
+              href="/projects"
+              className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors duration-150 ease-out hover:text-ink"
+            >
+              {copy.backLabel}
+            </Link>
 
-          <div className="mt-8 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
-            <span>{KIND_LABEL[project.kind]}</span>
-            <span aria-hidden="true">/</span>
-            <span>{STATUS_LABEL[project.status]}</span>
-            {project.private ? <Tag>Private</Tag> : null}
-          </div>
+            <div className="mt-8 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              <span>{KIND_LABEL[project.kind]}</span>
+              <span aria-hidden="true">/</span>
+              <span>{STATUS_LABEL[project.status]}</span>
+              {project.private ? <Tag>Private</Tag> : null}
+            </div>
 
-          <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-[1.05] tracking-tight sm:text-6xl">
-            {project.title}
-          </h1>
+            <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-[1.05] tracking-tight sm:text-6xl">
+              {project.title}
+            </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            {project.summary}
-          </p>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
+              {project.summary}
+            </p>
+          </Reveal>
         </div>
       </header>
 
       <div className="mx-auto w-full max-w-[1080px] px-6">
-        <div
-          className={`grid gap-10 border-b border-line py-10 ${
-            hasMetrics ? "lg:grid-cols-12" : ""
-          }`}
-        >
+        <Reveal>
+          <div
+            className={`grid gap-10 border-b border-line py-10 ${
+              hasMetrics ? "lg:grid-cols-12" : ""
+            }`}
+          >
           <div className={hasMetrics ? "lg:col-span-7" : ""}>
             <h2 className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
               {copy.stackLabel}
@@ -129,48 +133,63 @@ export default async function ProjectPage({
             </div>
           ) : null}
         </div>
+        </Reveal>
 
         {project.contribution ? (
-          <section className="border-b border-line py-10">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
-              {copy.contributionLabel}
-            </h2>
-            <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
-              {project.contribution}
-            </p>
-          </section>
+          <Reveal>
+            <section className="border-b border-line py-10">
+              <h2 className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                {copy.contributionLabel}
+              </h2>
+              <p className="mt-4 max-w-2xl leading-relaxed text-ink-soft">
+                {project.contribution}
+              </p>
+            </section>
+          </Reveal>
         ) : null}
 
         {project.figure && hasFigure(project.figure) ? (
-          <FigureSlot
-            label={project.figure}
-            heading={copy.figureLabel}
-            status={project.status === "planned" ? copy.figurePlanned : undefined}
-          >
-            <ProjectFigure id={project.figure} />
-          </FigureSlot>
+          <Reveal>
+            <FigureSlot
+              label={project.figure}
+              heading={copy.figureLabel}
+              status={
+                project.status === "planned" ? copy.figurePlanned : undefined
+              }
+            >
+              <ProjectFigure id={project.figure} />
+            </FigureSlot>
+          </Reveal>
         ) : null}
 
-        <CaseStudySection
-          index={1}
-          title={copy.problemLabel}
-          body={project.caseStudy.problem}
-        />
-        <CaseStudySection
-          index={2}
-          title={copy.architectureLabel}
-          body={project.caseStudy.architecture}
-        />
-        <CaseStudySection
-          index={3}
-          title={copy.hardPartLabel}
-          body={project.caseStudy.hardPart}
-        />
-        <CaseStudySection
-          index={4}
-          title={copy.changesLabel}
-          body={project.caseStudy.changes}
-        />
+        <Reveal>
+          <CaseStudySection
+            index={1}
+            title={copy.problemLabel}
+            body={project.caseStudy.problem}
+          />
+        </Reveal>
+        <Reveal delay={40}>
+          <CaseStudySection
+            index={2}
+            title={copy.architectureLabel}
+            body={project.caseStudy.architecture}
+          />
+        </Reveal>
+        <Reveal delay={80}>
+          <CaseStudySection
+            index={3}
+            title={copy.hardPartLabel}
+            body={project.caseStudy.hardPart}
+          />
+        </Reveal>
+        <Reveal delay={120}>
+          <CaseStudySection
+            index={4}
+            title={copy.changesLabel}
+            body={project.caseStudy.changes}
+          />
+        </Reveal>
       </div>
 
       <div className="mx-auto w-full max-w-[1080px] px-6 pb-16 pt-10">

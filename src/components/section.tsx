@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Reveal } from "./reveal";
 
 export function Section({
   id,
@@ -30,7 +31,7 @@ export function Section({
           </p>
         </div>
 
-        <div className="mt-10 sm:mt-14">{children}</div>
+        <Reveal className="mt-10 sm:mt-14">{children}</Reveal>
       </div>
     </section>
   );

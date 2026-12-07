@@ -12,7 +12,7 @@ export function MetricCallout({
   const isPlaceholder = metric.status === "placeholder";
 
   return (
-    <div className="flex h-full flex-col justify-between bg-canvas p-6">
+    <div className="flex h-full flex-col justify-between bg-canvas p-6 transition-colors duration-150 ease-out hover:bg-surface">
       <div className="flex items-start justify-between gap-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
           {project}

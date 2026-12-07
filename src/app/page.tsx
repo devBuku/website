@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ActionLink } from "@/components/action-link";
 import { FeaturedGrid } from "@/components/featured-grid";
 import { MetricCallout } from "@/components/metric-callout";
+import { Reveal } from "@/components/reveal";
 import { Section } from "@/components/section";
 import { Tag } from "@/components/tag";
 import { home } from "@/content/home";
@@ -40,9 +41,10 @@ export default function Home() {
   return (
     <>
       <section className="mx-auto w-full max-w-[1080px] px-6 pb-20 pt-20 sm:pb-28 sm:pt-28">
-        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
-          {home.hero.kicker}
-        </p>
+        <Reveal>
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+            {home.hero.kicker}
+          </p>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
           <h1 className="font-serif text-[clamp(2.75rem,9vw,5.5rem)] leading-[0.95] tracking-[-0.03em] lg:col-span-8">
@@ -85,6 +87,7 @@ export default function Home() {
             </a>
           ) : null}
         </div>
+        </Reveal>
       </section>
 
       <Section
@@ -151,12 +154,14 @@ export default function Home() {
         note={home.metrics.note}
       >
         <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-          {metrics.map(({ project, metric }) => (
-            <MetricCallout
+          {metrics.map(({ project, metric }, index) => (
+            <Reveal
               key={`${project}-${metric.label}`}
-              project={project}
-              metric={metric}
-            />
+              delay={index * 40}
+              className="h-full"
+            >
+              <MetricCallout project={project} metric={metric} />
+            </Reveal>
           ))}
         </div>
       </Section>
