@@ -35,5 +35,10 @@ Personal portfolio for Shubhayan Bagchi (GitHub: devBuku). Next.js App Router, T
 ## Workflow
 - Work on one phase of PLAN.md per session and touch only files that phase needs.
 - Before finishing, run lint, typecheck and build. All three must pass.
-- Make one commit per phase with a clear message.
-- End every session with: files changed, commands run and their results, anything unfinished.
+- Commit your work at the end of each task with a conventional message on the current branch. Never push, merge, rebase or force-push; I do that.
+
+## API routes
+- Wrap every route handler in withErrorHandling and return errors only through lib/api/errors.
+- Validate every input with Zod. Parse bodies with parseJsonBody. Never trust path, query, header or body values.
+- Never return stack traces, internal messages or database errors to the client.
+- Never log request bodies, cookies or authorization headers.

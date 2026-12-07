@@ -4,7 +4,7 @@ Dec 5, 2026 · @Shubhayan Bagchi
 
 ## Overview
 
-This plan rebuilds devbuku.vercel.app as a fast, square-edged, monochrome Next.js portfolio. It is split into ten small phases so a free DeepSeek model in opencode can finish each one without losing context.
+This plan rebuilds devbuku.vercel.app as a fast, square-edged, monochrome Next.js portfolio. It is split into twelve small phases, with Phases 9 and 10 each run in parts, so a free DeepSeek model in opencode can finish each one without losing context.
 
 Your current site is static HTML, CSS and JS (github.com/devBuku/website, last updated October 2026) with a theme toggle and a Kolkata local-time line. Its project list becomes the seed content, and the old version is tagged `v1-static` before anything changes.
 
@@ -50,7 +50,7 @@ Personal portfolio for Shubhayan Bagchi (GitHub: devBuku). Next.js App Router, T
 ## Workflow
 - Work on one phase of PLAN.md per session and touch only files that phase needs.
 - Before finishing, run lint, typecheck and build. All three must pass.
-- Make one commit per phase with a clear message.
+- Do not run git commit, git push, git merge, git rebase or git reset. At the end, suggest a one-line commit message. I commit after reading the diff.
 - End every session with: files changed, commands run and their results, anything unfinished.
 ```
 
@@ -60,6 +60,65 @@ Working rules for a free DeepSeek model. I have not checked its exact context li
 - Name the skill in each prompt, because it only runs when called by name.
 - Ask for a five-bullet plan first, and approve it before any code is written.
 - Read the diff before each commit. If the agent starts looping or rewriting files it was not asked to touch, stop, `git restore` the files, and restart the session.
+
+### Git and GitHub workflow
+
+You do all the git work yourself, as the updated `AGENTS.md` says. That keeps you reading every diff, which fits your roadmap rule about not copying blindly.
+
+| Branch | Purpose |
+| --- | --- |
+| `main` | What Vercel serves at devbuku.vercel.app. It changes only through a pull request |
+| `next-rebuild` | Integration branch for the whole rebuild |
+| `phase/<n>-<name>` | One short-lived branch per phase, for example `phase/1-design-tokens` |
+
+Once, after Setup step 1, publish the tag and the integration branch, and make sure `package.json` has a `typecheck` script, which `create-next-app` does not add. Use `"typecheck": "tsc --noEmit"`.
+
+```bash
+git push origin v1-static
+git push -u origin next-rebuild
+```
+
+For every phase, run this loop.
+
+```bash
+git switch next-rebuild && git pull
+git switch -c phase/1-design-tokens
+# run the agent for the phase, then read what it changed
+git status
+git diff
+pnpm lint && pnpm typecheck && pnpm build
+git add -A
+git diff --staged                      # last look before committing
+git commit -m "feat: design tokens and layout shell"
+git push -u origin phase/1-design-tokens
+```
+
+Then on GitHub open a pull request from the phase branch into `next-rebuild`, wait for the Vercel preview to build, open it, and squash-merge so each phase is one clean commit. Delete the branch, then run `git switch next-rebuild && git pull` before starting the next phase.
+
+Commit message prefixes: `feat` for new behaviour, `fix` for a bug, `test` for tests, `docs` for documentation, `refactor` for a change with no behaviour change, and `chore` for tooling. Write the rest in the present tense, for example `feat: add projects index`.
+
+Never commit `.env` files, `node_modules` or `.next`. Commit a `.env.example` that lists variable names only. If a secret is ever committed, rotate it, because deleting the file does not remove it from history.
+
+When the rebuild is finished, release it.
+
+```bash
+# On GitHub: open a pull request from next-rebuild into main, wait for the preview check,
+# then merge it with Create a merge commit so the phase history stays visible.
+git switch main && git pull
+git tag v2.0.0 && git push origin v2.0.0
+```
+
+If you want a guard rail, turn on the setting that requires a pull request before merging into `main` in the repository's branch protection settings.
+
+| Situation | What to do |
+| --- | --- |
+| Edited a file and want it back | `git restore <file>` |
+| Staged the wrong file | `git restore --staged <file>` |
+| Last commit is not pushed yet and needs redoing | `git reset --soft HEAD~1`, then commit again |
+| Pushed a bad commit to your phase branch | `git revert <sha>` and push, or fix forward |
+| A bad merge reached `main` | `git revert -m 1 <merge-sha>`, or promote the previous deployment in Vercel |
+
+Force-push only your own phase branch, with `git push --force-with-lease`, and never `main` or `next-rebuild`.
 
 ## Content for the agent
 
@@ -236,25 +295,188 @@ Add per-page metadata with the Next.js Metadata API, canonical URLs, app/sitemap
 
 **Done when:** you run Lighthouse on the production build yourself and record the scores. The target is 95 or higher in all four categories, but treat that as a goal until you have measured it.
 
-### Phase 9: Tests and deploy
+### Phase 9: Error handling and abuse protection
+
+The site has almost no server code today, so this phase adds a small shared layer that the future blog routes will reuse. It runs in three parts, each in its own session.
+
+One limit to understand first: counters kept in a serverless function's memory are per instance and reset on cold starts, so the limiter in your code only slows casual spam. Real enforcement belongs at the platform. Vercel's current docs say WAF rate limiting is available on all plans, and a Hobby project gets one rate-limit rule within its three custom firewall rules, using a fixed window. Part 9C sets that up. One community report describes the dashboard asking for a Pro upgrade when the action is 429, which Vercel staff could not reproduce, so check that when you get there.
+
+Every problem the server reports follows this table. All JSON errors share one body shape: `{ "error": { "code": "...", "message": "..." } }`. Next.js already answers an unsupported method with a bare 405, and the plan replaces that with the JSON shape.
+
+| Situation | Status | Code | Notes |
+| --- | --- | --- | --- |
+| Unknown page URL | 404 | none | Styled HTML not-found page |
+| Unknown `/api/` path | 404 | `not_found` | JSON, any method |
+| Wrong HTTP method | 405 | `method_not_allowed` | Sets the `Allow` header |
+| Malformed JSON or failed validation | 400 | `bad_request` | Field names only, no stack |
+| Wrong `Content-Type` | 415 | `unsupported_media_type` |  |
+| Body over the size limit | 413 | `payload_too_large` | Default limit 10 KB |
+| Too many requests | 429 | `rate_limited` | Sets `Retry-After` in whole seconds |
+| Unexpected failure | 500 | `internal_error` | Generic message; details only in the server log |
+
+#### 9A: Pages and error boundaries
 
 ```text
-Read AGENTS.md and Phase 9 of PLAN.md.
+Read AGENTS.md and Phase 9A of PLAN.md. Use the minimalist-ui skill.
 Plan first, five bullets.
-Add Vitest. Write tests for the Zod content schemas, for the rule that a placeholder metric always renders the [placeholder] tag, and for the rule that every featured project has a slug that builds. Add a pnpm test script and document it in README.md, together with setup, scripts, structure and the content-editing guide.
+1. Create app/not-found.tsx in the site style: square, a monospace 404, one line saying the page does not exist, and a link home.
+2. Create app/error.tsx as a client component with a Try again button that calls reset(). It must never print error.message or the stack. Log error.digest to the console only.
+3. Create app/global-error.tsx with its own html and body, minimal markup, using the same tokens.
+4. In /projects/[slug], export dynamicParams = false and call notFound() when the slug is missing from content, so unknown slugs return 404 without rendering.
+5. In next.config.ts add headers: X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, X-Frame-Options DENY, and a minimal Permissions-Policy. Do not add a Content-Security-Policy.
+6. Update app/robots.ts to disallow /api/.
+No new dependencies.
 ```
 
-Then deploy it yourself:
+**Done when:** `curl -i localhost:3000/anything-random` shows status 404 and the styled page, an unknown project slug also returns 404, and `error.tsx` hides the message when a page throws (use a temporary throwing page, then delete it). `global-error.tsx` only appears in a production build, so check it with `pnpm build` and `pnpm start`.
+
+#### 9B: API layer and rate limiting
+
+```text
+Read AGENTS.md and Phase 9B of PLAN.md.
+Plan first, five bullets.
+Create lib/api/errors.ts with helpers badRequest, apiNotFound, methodNotAllowed, payloadTooLarge, unsupportedMediaType, rateLimited and internalError. Each returns JSON in the shape { error: { code, message } } with the status from the table in PLAN.md and Cache-Control: no-store. methodNotAllowed sets Allow. rateLimited sets Retry-After in whole seconds.
+Create lib/api/body.ts with parseJsonBody(request, zodSchema, maxBytes = 10_000). It rejects a wrong Content-Type with 415, a body over the limit with 413 (check Content-Length and the real length), invalid JSON with 400, and schema failures with 400 listing field names only.
+Create lib/api/handler.ts with withErrorHandling(handler). It catches anything thrown, writes one JSON log line (method, path, error name) with console.error, and returns internalError() with no details.
+Create lib/rate-limit.ts: a fixed-window limiter keyed by string. Read max and window length from RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS, defaulting to 60 requests per 60 seconds, and fall back to the defaults if a value is missing or not a number. Remove expired entries so memory cannot grow without bound. Make the clock injectable for tests.
+Create app/api/health/route.ts: GET returns { status: "ok" }. Every other method returns methodNotAllowed with Allow: GET.
+Create app/api/[...path]/route.ts that returns apiNotFound for every method.
+Add the request-interception file for the installed Next.js version: middleware.ts, or proxy.ts if that version renamed it, so check that version's docs. For paths starting with /api/, take the client IP from the first entry of x-forwarded-for (fallback "unknown"), call the limiter, and return rateLimited() when it is exceeded.
+Never log request bodies, cookies or authorization headers. No new dependencies.
+```
+
+**Done when:** these checks give the expected results on the dev server.
+
+```bash
+curl -i localhost:3000/api/health          # 200 and JSON
+curl -i -X POST localhost:3000/api/health  # 405 with Allow: GET
+curl -i localhost:3000/api/nope            # 404 and JSON
+for i in $(seq 1 80); do curl -s -o /dev/null -w "%{http_code}\n" localhost:3000/api/health; done | sort | uniq -c
+```
+
+The last command should print a count of 200s followed by 429s, and a request after the window passes should return 200 again. Then append these lines to `AGENTS.md`:
+
+```markdown
+## API routes
+- Wrap every route handler in withErrorHandling and return errors only through lib/api/errors.
+- Validate every input with Zod. Parse bodies with parseJsonBody. Never trust path, query, header or body values.
+- Never return stack traces, internal messages or database errors to the client.
+- Never log request bodies, cookies or authorization headers.
+```
+
+#### 9C: Platform rule on Vercel (you)
+
+1. Deploy a preview, open the project in Vercel, choose Firewall in the sidebar, and add a rate-limit rule for paths starting with `/api/`, using the fixed window and the 429 action. Start with 100 requests per minute per IP. That number is my suggestion, not a Vercel recommendation.
+2. Run the same curl loop against the preview URL and confirm 429s appear. Check the Firewall traffic view to see the denied requests.
+3. Vercel bills rate limiting by allowed requests, so read its usage and pricing note before you switch the rule on.
+
+A Redis-backed limiter that works across instances is a good later exercise and ties into Pulse Check, but only after the P0 work is done.
+
+Sources: [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting), [community report on the 429 prompt](https://community.vercel.com/t/hobby-firewall-selecting-429-opens-pro-upgrade-despite-documented-allowance/50801), [Next.js route handlers](https://nextjs.org/docs/app/getting-started/route-handlers), [Next.js not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found).
+
+### Phase 10: Tests
+
+The goal is that every behaviour this plan promises can be re-checked with one command, so you stop re-testing by hand. There are three layers.
+
+| Layer | Tool | What it checks | Where it lives |
+| --- | --- | --- | --- |
+| Unit | Vitest | One function or schema on its own | Next to the source, as `*.test.ts` |
+| Integration | Vitest | Route handlers, the request-interception file and components working with the real helpers | `tests/integration` |
+| End to end | Playwright | The built site in a real browser | `tests/e2e` |
+
+What to mock: nothing from your own code. Fake only the clock, using Vitest fake timers, so the rate limiter can be tested without waiting. Pass environment values in explicitly. Mock `next/navigation` only where a component needs the router. The site makes no network calls, so there is nothing else to isolate.
+
+Your roadmap says to implement before copying, so write three rate-limiter tests yourself first: it allows up to the maximum, it blocks the next request, and it allows again after the window. Then let the agent write the rest.
+
+#### 10A: Setup and unit tests
+
+```text
+Read AGENTS.md and Phase 10A of PLAN.md.
+Plan first, five bullets.
+You may add these dev dependencies and nothing else: vitest, @vitest/coverage-v8, @vitejs/plugin-react, jsdom, @testing-library/react, @testing-library/jest-dom.
+Configure Vitest so the @/ alias works, the default environment is node, and component test files opt in to jsdom with a "// @vitest-environment jsdom" comment. Add scripts test, test:watch and test:coverage.
+Write these unit tests. Each test name states the behaviour it checks.
+Content schemas:
+- accepts a valid project
+- rejects a project with a missing slug, an invalid URL or an unknown kind
+- rejects a metric whose status is not measured or placeholder
+- every slug is unique
+- every featured project has a summary and either a link or private: true
+- a private project has no code link
+API helpers:
+- each error helper returns the right status, the JSON shape and Cache-Control: no-store
+- methodNotAllowed sets Allow, and rateLimited sets Retry-After as a positive integer
+- parseJsonBody returns 415 for text/plain, 413 for a body over the limit, 400 for invalid JSON, 400 with field names for a schema failure, and the parsed data when valid
+- withErrorHandling turns a thrown Error into a 500 whose body does not contain the error message
+Rate limiter, using vi.useFakeTimers:
+- allows max requests inside a window and blocks the next one
+- allows requests again after the window passes
+- tracks different keys independently
+- removes expired entries
+- uses the defaults when the environment values are missing or not numbers
+Guard tests that read the source files under src/:
+- no rounded- classes other than rounded-none, no shadow- classes, no gradient classes
+- no imports from lucide-react, feather or heroicons, and no Inter or Roboto fonts
+Rules: arrange, act, assert, one behaviour per test. No snapshot tests of whole pages. Do not test Next.js or Tailwind themselves.
+Set a coverage threshold of 80 percent of lines for lib/api and lib/rate-limit only, with no global threshold.
+Finally pick three of the tests, break the code on purpose, show that the test fails, then restore the code.
+```
+
+**Done when:** `pnpm test` passes, the three deliberate breakages each made a test fail, and you can say what coverage does and does not prove. It shows which lines ran, not whether the assertions were meaningful.
+
+#### 10B: Integration and component tests
+
+```text
+Read AGENTS.md and Phase 10B of PLAN.md.
+Plan first, five bullets.
+Add tests/integration. Call route handlers directly with new Request(url, init) and assert on the Response.
+- GET /api/health returns 200, JSON { status: "ok" } and Cache-Control: no-store.
+- POST, PUT, PATCH and DELETE on /api/health return 405 with Allow: GET and the JSON error shape.
+- Every method on the catch-all route returns the JSON 404 for /api/nope and /api/a/b/c.
+- Interception file, with RATE_LIMIT_MAX=3: the fourth request from the same x-forwarded-for returns 429 with a positive Retry-After. A different IP is still allowed. A path outside /api/ is never limited. A missing x-forwarded-for uses the fallback key without throwing.
+Add component tests with jsdom:
+- the not-found page contains a link to /
+- error.tsx given an error whose message is SECRET-DETAIL never shows that text, and clicking Try again calls reset once
+- the metric component shows the [placeholder] tag for status placeholder and not for measured
+- a private project card shows no code link
+No new dependencies.
+```
+
+**Done when:** `pnpm test` passes with every bullet covered, and you can explain what stayed real in these tests and why.
+
+#### 10C: End-to-end tests and test docs
+
+```text
+Read AGENTS.md and Phase 10C of PLAN.md.
+Plan first, five bullets.
+You may add @playwright/test as a dev dependency and install Chromium only.
+Configure Playwright to start the built site with pnpm build && pnpm start on port 3100, with RATE_LIMIT_MAX=5 and RATE_LIMIT_WINDOW_MS=3000. Add the script test:e2e. Put tests in tests/e2e.
+1. Home: the h1 is visible, the nav reaches /projects and /about, and the console shows no errors.
+2. Server rendering: with JavaScript disabled the home page still shows the h1 and the featured project titles, and the document title is set.
+3. /projects/<a real slug> returns 200. /projects/does-not-exist returns 404 and shows the styled not-found page.
+4. Probing: /wp-admin, /.env and /.git/config return 404 and never file contents. /api/nope returns a JSON 404. Check status codes with the request fixture, not only visible text.
+5. Spam: send 10 rapid requests to /api/health. At least one returns 429 with Retry-After. After 3.5 seconds a request returns 200 again.
+6. Theme: choosing dark persists after a reload.
+7. At a 375px viewport there is no horizontal scroll on /, /projects and /about.
+8. /resume.pdf returns 200 with content type application/pdf.
+Then write docs/testing.md covering the three layers, the commands, what is mocked and why, and what coverage means here. Link it from README.md.
+```
+
+**Done when:** `pnpm test` and `pnpm test:e2e` both pass, and you can explain unit, integration and end-to-end tests, and what should be mocked and what should stay real, without looking at the docs.
+
+### Phase 11: Deploy
+
+Deploy it yourself, after Phases 9 and 10 pass. Use the Git and GitHub workflow section for the merge and the release tag.
 
 1. Push `next-rebuild` and open the Vercel preview. In the project settings, check that the framework preset is Next.js.
 2. Click through every page on your phone and a laptop, in both themes.
 3. Merge to `main`, confirm devbuku.vercel.app serves the new site, and keep the `v1-static` tag as your rollback.
 
-**Done when:** `pnpm test`, `pnpm lint` and `pnpm build` pass and the live URL matches the preview.
+**Done when:** `pnpm test`, `pnpm test:e2e`, `pnpm lint` and `pnpm build` pass, the Phase 9B curl checks give the same results on the live URL, and the live URL matches the preview.
 
 ## Open items and time-boxing
 
-Your December roadmap makes Pulse Check and the Excalidraw clone the P0 work, so keep this site to about one phase per day in the 1:00 to 2:30 PM light-learning block. If time slips, ship after Phase 4 plus the Phase 9 deploy steps, then add figures, polish and SEO afterwards.
+Your December roadmap makes Pulse Check and the Excalidraw clone the P0 work, so keep this site to about one phase per day in the 1:00 to 2:30 PM light-learning block. If time slips, ship after Phase 4 plus the Phase 11 deploy steps, then add figures, polish, SEO, error handling and tests afterwards. Do not leave Phases 9 and 10 for long, because they are what make the site safe to leave running.
 
 | What I need from you | Needed by | Why |
 | --- | --- | --- |
@@ -265,4 +487,4 @@ Your December roadmap makes Pulse Check and the Excalidraw clone the P0 work, so
 | Updated resume.pdf | Phase 6 | The old one lists your degree as expected 2026 |
 | Confirmation of the featured set | Before Phase 2 | Decides the grid on the home page |
 
-The blog is out of scope here. When you are ready, it adds an `app/blog` route with MDX posts and route handlers, and nothing in Phases 0 to 9 needs to change for it.
+The blog is out of scope here. When you are ready, it adds an `app/blog` route with MDX posts and route handlers, and nothing in Phases 0 to 11 needs to change for it. New route handlers should reuse the Phase 9 helpers.
