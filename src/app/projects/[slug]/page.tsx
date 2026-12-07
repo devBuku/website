@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaseStudySection } from "@/components/case-study-section";
 import { FigureSlot } from "@/components/figure-slot";
+import { hasFigure, ProjectFigure } from "@/components/figures";
 import { MetricCallout } from "@/components/metric-callout";
 import { ProjectLinks } from "@/components/project-links";
 import { Tag } from "@/components/tag";
@@ -140,12 +141,14 @@ export default async function ProjectPage({
           </section>
         ) : null}
 
-        {project.figure ? (
+        {project.figure && hasFigure(project.figure) ? (
           <FigureSlot
             label={project.figure}
             heading={copy.figureLabel}
-            pending={copy.figurePending}
-          />
+            status={project.status === "planned" ? copy.figurePlanned : undefined}
+          >
+            <ProjectFigure id={project.figure} />
+          </FigureSlot>
         ) : null}
 
         <CaseStudySection

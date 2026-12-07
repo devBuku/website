@@ -155,7 +155,7 @@ export const caseStudyCopySchema = z.object({
   hardPartLabel: z.string().min(1),
   changesLabel: z.string().min(1),
   figureLabel: z.string().min(1),
-  figurePending: z.string().min(1),
+  figurePlanned: z.string().min(1),
   privateMessage: z.string().min(1),
   previousLabel: z.string().min(1),
   nextLabel: z.string().min(1),

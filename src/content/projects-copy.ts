@@ -20,7 +20,7 @@ export const projectsCopy: ProjectsCopy = projectsCopySchema.parse({
     hardPartLabel: "Hard part",
     changesLabel: "What I would change",
     figureLabel: "Diagram",
-    figurePending: "Diagram pending.",
+    figurePlanned: "Planned",
     privateMessage: "Private repo; walkthrough on request.",
     previousLabel: "Previous",
     nextLabel: "Next",
