@@ -31,6 +31,8 @@ Open http://localhost:3000.
 | `pnpm check:content` | Validate content and list every placeholder or TBD value. |
 | `pnpm test` | Run the Vitest suite once. |
 | `pnpm test:watch` | Run Vitest in watch mode. |
+| `pnpm test:coverage` | Run Vitest with the API and limiter coverage gate. |
+| `pnpm test:e2e` | Build, start on port 3100 and run the Playwright suite. |
 
 Before finishing any change, run `pnpm lint`, `pnpm typecheck`, `pnpm test` and
 `pnpm build`. `pnpm check:content` is useful whenever content changes.
@@ -52,7 +54,8 @@ src/
   content/              All facts and copy, each parsed by a Zod schema
   lib/                  Labels, per-page metadata helper
 scripts/check-content.ts  Content and placeholder audit
-tests/                  Vitest tests for schemas, metric rendering and slugs
+tests/                  Unit, component, integration and end-to-end tests
+docs/testing.md         The three test layers, commands and coverage notes
 public/                 Portrait, resume PDF, favicon
 ```
 
@@ -93,13 +96,17 @@ pnpm build
 
 ## Tests
 
-Vitest runs in a jsdom environment with React Testing Library:
+Tests run at three layers: unit and integration tests with Vitest, and browser
+tests with Playwright against the production build.
 
-- `tests/schema.test.ts` — slug, metric, site link and about portrait rules.
-- `tests/metric-callout.test.tsx` — a placeholder metric renders the
-  `[placeholder]` tag; a measured metric renders its value without the tag.
-- `tests/projects.test.ts` — every project, including every featured one, has a
-  unique valid slug that `generateStaticParams` builds.
+```bash
+pnpm test
+pnpm test:coverage
+pnpm test:e2e
+```
+
+See [docs/testing.md](docs/testing.md) for the commands, the layers, what is
+mocked and why, and what coverage does and does not prove.
 
 ## Deploy
 
