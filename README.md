@@ -1,92 +1,142 @@
-# Shubhayan Bagchi — portfolio
+<div align="center">
 
-Personal portfolio and notes site for Shubhayan Bagchi. Backend, fullstack and
-web developer roles.
+# Shubhayan Bagchi
 
-Built with the Next.js App Router, TypeScript, Tailwind CSS and Zod. The design
-is monochrome, square-cornered and deliberately quiet: one 1px line colour, no
-gradients, shadows, emojis or icon libraries, and motion limited to a short
-opacity and 4px rise that respects `prefers-reduced-motion`.
+**Personal portfolio and notes site — backend, fullstack and web developer.**
+
+[Live site](https://devbuku.vercel.app) · [Projects](https://devbuku.vercel.app/projects) · [About](https://devbuku.vercel.app/about) · [Notes](https://devbuku.vercel.app/notes)
+
+![Next.js](https://img.shields.io/badge/Next.js-16.5-000000?style=flat-square&logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React-19.3-087ea4?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Zod](https://img.shields.io/badge/Zod-4.6-3e67b1?style=flat-square)
+![Node.js](https://img.shields.io/badge/Node.js-20+-3c873a?style=flat-square&logo=node.js&logoColor=white)
+
+</div>
+
+A fast, server-rendered portfolio built with the Next.js App Router, TypeScript, Tailwind CSS and Zod. The design is deliberately quiet: monochrome, square-cornered, one 1px line colour, no gradients, shadows or icon libraries. Motion is limited to a short opacity fade and a 4px rise, and it respects `prefers-reduced-motion`.
+
+> [!NOTE]
+> Every fact on the site lives in `src/content/*.ts` and is validated against a Zod schema at build time. Unknown values stay explicit placeholders and render as `TBD` — no project fact, metric, link or date is guessed.
+
+## Contents
+
+- [Highlights](#highlights)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Scripts](#scripts)
+- [Project structure](#project-structure)
+- [Editing content](#editing-content)
+- [API routes](#api-routes)
+- [Testing](#testing)
+- [Deployment](#deployment)
+
+## Highlights
+
+- **Server components by default.** Only the theme toggle and the scroll-reveal observer ship client JavaScript.
+- **Typed content pipeline.** Content is plain TypeScript, parsed by Zod, so bad data fails the build instead of the page.
+- **Honest placeholders.** Missing facts are modelled explicitly, audited by `pnpm check:content` and rendered as `TBD`.
+- **SEO built in.** Canonical URLs, per-page metadata, a generated 1200×630 Open Graph image, `sitemap.xml` and `robots.txt`.
+- **Accessible theming.** Light and dark palettes driven by CSS variables, persisted in `localStorage`, with no flash on load.
+- **Hardened API helpers.** Detail-free error responses, Zod body parsing and an in-memory rate limiter behind `/api`.
+- **Three test layers.** Unit, component and integration tests with Vitest, plus real-browser tests with Playwright.
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| Framework | [Next.js 16](https://nextjs.org) App Router, React 19 |
+| Language | TypeScript 5, strict mode |
+| Styling | Tailwind CSS 4 with design tokens as CSS variables |
+| Content | Typed TypeScript files validated with [Zod 4](https://zod.dev) |
+| Unit / integration tests | [Vitest](https://vitest.dev) and React Testing Library |
+| End-to-end tests | [Playwright](https://playwright.dev) with Chromium |
+| Hosting | [Vercel](https://vercel.com) |
 
 ## Getting started
 
-Requires Node.js 20 or newer and pnpm.
+**Prerequisites:** Node.js 20 or newer and pnpm 12 or newer.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open http://localhost:3000.
+Open <http://localhost:3000>.
 
 ## Scripts
 
-| Command | What it does |
+| Command | Description |
 | --- | --- |
-| `pnpm dev` | Start the development server. |
-| `pnpm build` | Production build. |
+| `pnpm dev` | Start the development server with Turbopack. |
+| `pnpm build` | Create a production build. |
 | `pnpm start` | Serve the production build. |
-| `pnpm lint` | ESLint. |
-| `pnpm typecheck` | TypeScript, no emit. |
-| `pnpm check:content` | Validate content and list every placeholder or TBD value. |
+| `pnpm lint` | Run ESLint. |
+| `pnpm typecheck` | Type-check the project without emitting files. |
+| `pnpm check:content` | Validate content and list every placeholder or `TBD` value. |
 | `pnpm test` | Run the Vitest suite once. |
 | `pnpm test:watch` | Run Vitest in watch mode. |
 | `pnpm test:coverage` | Run Vitest with the API and limiter coverage gate. |
 | `pnpm test:e2e` | Build, start on port 3100 and run the Playwright suite. |
 
-Before finishing any change, run `pnpm lint`, `pnpm typecheck`, `pnpm test` and
-`pnpm build`. `pnpm check:content` is useful whenever content changes.
+Before finishing a change, run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. Use `pnpm check:content` whenever content changes.
 
-## Structure
+## Project structure
 
 ```text
 src/
-  app/                  App Router routes
-    page.tsx            Home: hero, selected work, projects, metrics, contact
-    projects/           Index and per-project case studies
-    about/              Bio, portrait, education, roles, skills
-    notes/              Note topics (no articles published yet)
-    og/                 Generated 1200x630 Open Graph image
-    sitemap.ts          sitemap.xml from site content
-    robots.ts           robots.txt
-    layout.tsx          Fonts, theme script, header, footer, metadata base
-  components/           Server components; Reveal and ThemeToggle are client
-  content/              All facts and copy, each parsed by a Zod schema
-  lib/                  Labels, per-page metadata helper
+  app/                    App Router routes
+    page.tsx              Home: hero, selected work, projects, metrics, contact
+    projects/             Index and per-project case studies
+    about/                Bio, portrait, education, roles, skills
+    notes/                Note topics (no articles published yet)
+    api/health/           Health check with explicit method handling
+    api/[...path]/        JSON 404 for unknown API paths
+    og/                   Generated 1200×630 Open Graph image
+    sitemap.ts            sitemap.xml generated from site content
+    robots.ts             robots.txt
+    layout.tsx            Fonts, theme script, header, footer, metadata base
+  components/             Server components; Reveal and ThemeToggle are client
+    figures/              Hand-written SVG diagrams for case studies
+    icons/                Inline SVG icon components
+  content/                All facts and copy, each parsed by a Zod schema
+    schema.ts             Zod schemas and inferred types
+  lib/
+    api/                  Error helpers, JSON body parsing, handler wrapper
+    rate-limit.ts         Fixed-window limiter used by the API proxy
+    metadata.ts           Shared per-page metadata helper
+  proxy.ts                Rate limiting for /api/:path*
 scripts/check-content.ts  Content and placeholder audit
-tests/                  Unit, component, integration and end-to-end tests
-docs/testing.md         The three test layers, commands and coverage notes
-public/                 Portrait, resume PDF, favicon
+tests/                    Unit, component, integration and end-to-end tests
+docs/testing.md           Test layers, commands and coverage notes
+public/                   Portrait, resume PDF, favicon
 ```
 
 ## Editing content
 
-All facts live in `src/content/*.ts` and are validated with Zod from
-`src/content/schema.ts`. Components read content; they never hard-code a project
-fact. If a value is unknown, keep it as an explicit placeholder and let the UI
-render `TBD` — never guess a number, date, link or role.
+All copy and facts live in `src/content/*.ts`. Components read content; they never hard-code a project fact. If a value is unknown, keep it as an explicit placeholder and let the UI render `TBD` — never guess a number, date, link or role.
 
-- **Projects** — `src/content/projects.ts`. Each project needs a lowercase
-  hyphenated `slug`, a `summary`, a `stack`, and a `caseStudy`. Projects appear
-  on `/projects/<slug>`, and every project is added to `generateStaticParams`.
-  Mark featured projects with `featured: true`; the home page and the projects
-  index use that flag.
-- **Metrics** — a measured metric needs a `value`; a placeholder metric must
-  have `value: null`. Placeholder metrics always render the `[placeholder]` tag.
-- **Skills** — `src/content/skills.ts`. Group skills into areas and set
-  `status` to `using`, `learning` or `null` for TBD. `onHome` chooses which areas
-  appear on the home page.
-- **Profile** — `src/content/about.ts` holds the bio, education, roles and
-  portrait metadata. `src/content/notes.ts` lists note topics; topics render as
-  "writing up soon" until an article route exists.
-- **Site settings** — `src/content/site.ts` holds the name, description, url,
-  location and links. `site.url` is the canonical origin used by the sitemap,
-  robots, canonical tags and the Open Graph image, so change it in one place
-  when the production domain changes.
-- **Resume** — `site.resume` points at `public/resume.pdf`. Replace that file to
-  update the linked CV.
+| File | What it holds |
+| --- | --- |
+| `src/content/projects.ts` | Projects, stacks, links, metrics, case studies and featured flags. |
+| `src/content/skills.ts` | Skill areas with `using`, `learning` or `null` (TBD) status. |
+| `src/content/about.ts` | Bio, education, roles and portrait metadata. |
+| `src/content/notes.ts` | Note topics; they render as “writing up soon” until article routes exist. |
+| `src/content/home.ts` | Section labels, kickers and home-page copy. |
+| `src/content/projects-copy.ts` | Labels for the projects index and case-study pages. |
+| `src/content/site.ts` | Name, description, canonical URL, location, links and resume path. |
 
-Add or edit content and then run:
+A few rules the schemas enforce:
+
+- **Projects** need a lowercase hyphenated `slug`, a `summary`, a `stack` and a `caseStudy`. Every project is added to `generateStaticParams`.
+- **Metrics** need a value when `status` is `measured`, and must have `value: null` when `status` is `placeholder`.
+- **Featured projects** set `featured: true`; the home page and projects index use that flag.
+- **Private projects** may not expose public repo, demo or docs links.
+- **Site links** are either `live` with an `href`, or `placeholder` and rendered as `TBD`.
+- **`site.url`** is the canonical origin used by the sitemap, robots, canonical tags and Open Graph image. Change it in one place.
+
+After editing content, run:
 
 ```bash
 pnpm check:content
@@ -94,10 +144,31 @@ pnpm test
 pnpm build
 ```
 
-## Tests
+> [!TIP]
+> `pnpm check:content` prints a count of projects, skill areas, skills and note topics, then lists every placeholder. Treat that list as the project’s to-do list for real facts.
 
-Tests run at three layers: unit and integration tests with Vitest, and browser
-tests with Playwright against the production build.
+## API routes
+
+The site is mostly static, but the `/api` surface is set up so features can be added safely.
+
+| Route | Behaviour |
+| --- | --- |
+| `GET /api/health` | Returns `{ "status": "ok" }` with `Cache-Control: no-store`. Other methods return `405` with an `Allow` header. |
+| `* /api/*` (unknown) | Returns a JSON `404` with the shared error shape. |
+
+Rate limiting runs in `src/proxy.ts` for `/api/:path*`, keyed on the first `x-forwarded-for` address. It is a fixed-window limiter held in process memory, so on serverless each instance keeps its own count — it slows casual abuse, not a determined attacker.
+
+| Environment variable | Default | Purpose |
+| --- | --- | --- |
+| `RATE_LIMIT_MAX` | `60` | Requests allowed per window. |
+| `RATE_LIMIT_WINDOW_MS` | `60000` | Window length in milliseconds. |
+
+> [!IMPORTANT]
+> Route handlers are wrapped in `withErrorHandling`, validate input with Zod, parse bodies with `parseJsonBody`, and return errors only through `src/lib/api/errors.ts`. Stack traces, internal messages and request bodies never reach the client or the log.
+
+## Testing
+
+Tests run at three layers: unit and integration tests with Vitest, and browser tests with Playwright against the production build.
 
 ```bash
 pnpm test
@@ -105,18 +176,33 @@ pnpm test:coverage
 pnpm test:e2e
 ```
 
-See [docs/testing.md](docs/testing.md) for the commands, the layers, what is
-mocked and why, and what coverage does and does not prove.
+| Layer | Tool | What it proves |
+| --- | --- | --- |
+| Unit | Vitest (`node`) | Schemas, API helpers and the limiter in isolation. |
+| Component | Vitest (`jsdom`) + Testing Library | Rendered fallbacks and cards, including what they must not show. |
+| Integration | Vitest (`node`) | Route handlers, the catch-all and the proxy called with real `Request` objects. |
+| End to end | Playwright + Chromium | The production build over HTTP: rendering, status codes, theme, layout and rate limiting. |
 
-## Deploy
+`pnpm test:e2e` owns its server: it builds the app, starts it on port 3100 with a short rate-limit window, and runs Chromium. See [docs/testing.md](docs/testing.md) for the layers, what is mocked and why, and what coverage does and does not prove.
 
-The site is set up for Vercel. Set `site.url` in `src/content/site.ts` to the
-production origin, then build and deploy:
+## Deployment
 
-```bash
-pnpm build
-```
+The site is set up for Vercel.
 
-On Vercel, the framework preset is Next.js; no extra configuration is needed.
-After deploying, check `/sitemap.xml`, `/robots.txt`, `/og` and a project page,
-and confirm both colour themes.
+1. Set `site.url` in `src/content/site.ts` to the production origin.
+2. Optionally set `RATE_LIMIT_MAX` and `RATE_LIMIT_WINDOW_MS` for the API limiter.
+3. Build and deploy:
+
+   ```bash
+   pnpm build
+   ```
+
+The Vercel framework preset is Next.js; no extra configuration is needed.
+
+After deploying, check:
+
+- `/` renders in both colour themes.
+- `/projects` and a project page return `200`.
+- `/sitemap.xml`, `/robots.txt` and `/og` respond correctly.
+- `/api/health` returns `200`, and an unknown `/api/*` path returns a JSON `404`.
+- `/resume.pdf` is served as `application/pdf`.
