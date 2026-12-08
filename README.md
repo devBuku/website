@@ -44,15 +44,15 @@ A fast, server-rendered portfolio built with the Next.js App Router, TypeScript,
 
 ## Tech stack
 
-| Area | Choice |
-| --- | --- |
-| Framework | [Next.js 16](https://nextjs.org) App Router, React 19 |
-| Language | TypeScript 5, strict mode |
-| Styling | Tailwind CSS 4 with design tokens as CSS variables |
-| Content | Typed TypeScript files validated with [Zod 4](https://zod.dev) |
-| Unit / integration tests | [Vitest](https://vitest.dev) and React Testing Library |
-| End-to-end tests | [Playwright](https://playwright.dev) with Chromium |
-| Hosting | [Vercel](https://vercel.com) |
+| Area                     | Choice                                                         |
+| ------------------------ | -------------------------------------------------------------- |
+| Framework                | [Next.js 16](https://nextjs.org) App Router, React 19          |
+| Language                 | TypeScript 5, strict mode                                      |
+| Styling                  | Tailwind CSS 4 with design tokens as CSS variables             |
+| Content                  | Typed TypeScript files validated with [Zod 4](https://zod.dev) |
+| Unit / integration tests | [Vitest](https://vitest.dev) and React Testing Library         |
+| End-to-end tests         | [Playwright](https://playwright.dev) with Chromium             |
+| Hosting                  | [Vercel](https://vercel.com)                                   |
 
 ## Getting started
 
@@ -67,18 +67,18 @@ Open <http://localhost:3000>.
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `pnpm dev` | Start the development server with Turbopack. |
-| `pnpm build` | Create a production build. |
-| `pnpm start` | Serve the production build. |
-| `pnpm lint` | Run ESLint. |
-| `pnpm typecheck` | Type-check the project without emitting files. |
+| Command              | Description                                                 |
+| -------------------- | ----------------------------------------------------------- |
+| `pnpm dev`           | Start the development server with Turbopack.                |
+| `pnpm build`         | Create a production build.                                  |
+| `pnpm start`         | Serve the production build.                                 |
+| `pnpm lint`          | Run ESLint.                                                 |
+| `pnpm typecheck`     | Type-check the project without emitting files.              |
 | `pnpm check:content` | Validate content and list every placeholder or `TBD` value. |
-| `pnpm test` | Run the Vitest suite once. |
-| `pnpm test:watch` | Run Vitest in watch mode. |
-| `pnpm test:coverage` | Run Vitest with the API and limiter coverage gate. |
-| `pnpm test:e2e` | Build, start on port 3100 and run the Playwright suite. |
+| `pnpm test`          | Run the Vitest suite once.                                  |
+| `pnpm test:watch`    | Run Vitest in watch mode.                                   |
+| `pnpm test:coverage` | Run Vitest with the API and limiter coverage gate.          |
+| `pnpm test:e2e`      | Build, start on port 3100 and run the Playwright suite.     |
 
 Before finishing a change, run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. Use `pnpm check:content` whenever content changes.
 
@@ -117,15 +117,15 @@ public/                   Portrait, resume PDF, favicon
 
 All copy and facts live in `src/content/*.ts`. Components read content; they never hard-code a project fact. If a value is unknown, keep it as an explicit placeholder and let the UI render `TBD` — never guess a number, date, link or role.
 
-| File | What it holds |
-| --- | --- |
-| `src/content/projects.ts` | Projects, stacks, links, metrics, case studies and featured flags. |
-| `src/content/skills.ts` | Skill areas with `using`, `learning` or `null` (TBD) status. |
-| `src/content/about.ts` | Bio, education, roles and portrait metadata. |
-| `src/content/notes.ts` | Note topics; they render as “writing up soon” until article routes exist. |
-| `src/content/home.ts` | Section labels, kickers and home-page copy. |
-| `src/content/projects-copy.ts` | Labels for the projects index and case-study pages. |
-| `src/content/site.ts` | Name, description, canonical URL, location, links and resume path. |
+| File                           | What it holds                                                             |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| `src/content/projects.ts`      | Projects, stacks, links, metrics, case studies and featured flags.        |
+| `src/content/skills.ts`        | Skill areas with `using`, `learning` or `null` (TBD) status.              |
+| `src/content/about.ts`         | Bio, education, roles and portrait metadata.                              |
+| `src/content/notes.ts`         | Note topics; they render as “writing up soon” until article routes exist. |
+| `src/content/home.ts`          | Section labels, kickers and home-page copy.                               |
+| `src/content/projects-copy.ts` | Labels for the projects index and case-study pages.                       |
+| `src/content/site.ts`          | Name, description, canonical URL, location, links and resume path.        |
 
 A few rules the schemas enforce:
 
@@ -151,16 +151,16 @@ pnpm build
 
 The site is mostly static, but the `/api` surface is set up so features can be added safely.
 
-| Route | Behaviour |
-| --- | --- |
-| `GET /api/health` | Returns `{ "status": "ok" }` with `Cache-Control: no-store`. Other methods return `405` with an `Allow` header. |
-| `* /api/*` (unknown) | Returns a JSON `404` with the shared error shape. |
+| Route                | Behaviour                                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`    | Returns `{ "status": "ok" }` with `Cache-Control: no-store`. Other methods return `405` with an `Allow` header. |
+| `* /api/*` (unknown) | Returns a JSON `404` with the shared error shape.                                                               |
 
 Rate limiting runs in `src/proxy.ts` for `/api/:path*`, keyed on the first `x-forwarded-for` address. It is a fixed-window limiter held in process memory, so on serverless each instance keeps its own count — it slows casual abuse, not a determined attacker.
 
-| Environment variable | Default | Purpose |
-| --- | --- | --- |
-| `RATE_LIMIT_MAX` | `60` | Requests allowed per window. |
+| Environment variable   | Default | Purpose                        |
+| ---------------------- | ------- | ------------------------------ |
+| `RATE_LIMIT_MAX`       | `60`    | Requests allowed per window.   |
 | `RATE_LIMIT_WINDOW_MS` | `60000` | Window length in milliseconds. |
 
 > [!IMPORTANT]
@@ -176,12 +176,12 @@ pnpm test:coverage
 pnpm test:e2e
 ```
 
-| Layer | Tool | What it proves |
-| --- | --- | --- |
-| Unit | Vitest (`node`) | Schemas, API helpers and the limiter in isolation. |
-| Component | Vitest (`jsdom`) + Testing Library | Rendered fallbacks and cards, including what they must not show. |
-| Integration | Vitest (`node`) | Route handlers, the catch-all and the proxy called with real `Request` objects. |
-| End to end | Playwright + Chromium | The production build over HTTP: rendering, status codes, theme, layout and rate limiting. |
+| Layer       | Tool                               | What it proves                                                                            |
+| ----------- | ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| Unit        | Vitest (`node`)                    | Schemas, API helpers and the limiter in isolation.                                        |
+| Component   | Vitest (`jsdom`) + Testing Library | Rendered fallbacks and cards, including what they must not show.                          |
+| Integration | Vitest (`node`)                    | Route handlers, the catch-all and the proxy called with real `Request` objects.           |
+| End to end  | Playwright + Chromium              | The production build over HTTP: rendering, status codes, theme, layout and rate limiting. |
 
 `pnpm test:e2e` owns its server: it builds the app, starts it on port 3100 with a short rate-limit window, and runs Chromium. See [docs/testing.md](docs/testing.md) for the layers, what is mocked and why, and what coverage does and does not prove.
 

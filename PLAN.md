@@ -8,15 +8,15 @@ This plan rebuilds devbuku.vercel.app as a fast, square-edged, monochrome Next.j
 
 Your current site is static HTML, CSS and JS (github.com/devBuku/website, last updated October 2026) with a theme toggle and a Kolkata local-time line. Its project list becomes the seed content, and the old version is tagged `v1-static` before anything changes.
 
-| Decision | Choice | Reason |
-| --- | --- | --- |
-| Framework | Next.js App Router, TypeScript, server components by default | SSR and SEO now, route handlers for the blog later |
-| Styling | Tailwind CSS with design tokens as CSS variables | One place to control the palette, borders and spacing |
-| Content | Typed TS data files validated with Zod; MDX for the blog later | No backend needed yet, and bad data fails the build |
-| Motion | CSS transitions plus one small IntersectionObserver reveal; no animation library | Keeps the page light and the motion fast |
-| Icons | Hand-written inline SVG | The minimalist-ui skill bans Lucide, Feather and Heroicons |
-| Hosting | Vercel, same project as devbuku.vercel.app, built on branch `next-rebuild` | Preview deploy first, merge to main when it is ready |
-| Backend | None in this plan | Blog comes later under `app/blog` |
+| Decision  | Choice                                                                           | Reason                                                     |
+| --------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Framework | Next.js App Router, TypeScript, server components by default                     | SSR and SEO now, route handlers for the blog later         |
+| Styling   | Tailwind CSS with design tokens as CSS variables                                 | One place to control the palette, borders and spacing      |
+| Content   | Typed TS data files validated with Zod; MDX for the blog later                   | No backend needed yet, and bad data fails the build        |
+| Motion    | CSS transitions plus one small IntersectionObserver reveal; no animation library | Keeps the page light and the motion fast                   |
+| Icons     | Hand-written inline SVG                                                          | The minimalist-ui skill bans Lucide, Feather and Heroicons |
+| Hosting   | Vercel, same project as devbuku.vercel.app, built on branch `next-rebuild`       | Preview deploy first, merge to main when it is ready       |
+| Backend   | None in this plan                                                                | Blog comes later under `app/blog`                          |
 
 Featured work, as I read your message: Pulse Check, Excalidraw clone (exbb), rtcamern and Swarlipi, with the College ERP as a private case study. VagDevi.ai, Quickbute, the Uber clone, the Omegle clone and random-walk go in a compact "more" list. Tell me if the featured set is wrong.
 
@@ -32,9 +32,11 @@ Do this once, before Phase 1, so every later session starts from the same rules.
 # AGENTS.md
 
 ## Project
+
 Personal portfolio for Shubhayan Bagchi (GitHub: devBuku). Next.js App Router, TypeScript, Tailwind CSS. Target roles: backend, fullstack, web developer.
 
 ## Design
+
 - For every UI task, use the minimalist-ui skill before writing markup.
 - Square corners everywhere: border-radius 0 on buttons, badges, images, inputs, cards. This overrides any pill shape in the skill.
 - Monochrome only. One 1px gray line colour for every border and divider.
@@ -42,12 +44,14 @@ Personal portfolio for Shubhayan Bagchi (GitHub: devBuku). Next.js App Router, T
 - No animation library. Motion is opacity plus a 4px translate, 150 to 250 ms, ease-out. Respect prefers-reduced-motion.
 
 ## Code
+
 - Server components by default. Use "use client" only for the theme toggle and the scroll-reveal observer.
-- Content lives in content/*.ts and is validated with Zod. Components never hard-code project facts.
+- Content lives in content/\*.ts and is validated with Zod. Components never hard-code project facts.
 - Never invent facts, numbers, links or dates. Unknown values are marked placeholder: true and rendered as TBD.
 - Do not add a dependency without asking first.
 
 ## Workflow
+
 - Work on one phase of PLAN.md per session and touch only files that phase needs.
 - Before finishing, run lint, typecheck and build. All three must pass.
 - Do not run git commit, git push, git merge, git rebase or git reset. At the end, suggest a one-line commit message. I commit after reading the diff.
@@ -65,11 +69,11 @@ Working rules for a free DeepSeek model. I have not checked its exact context li
 
 You do all the git work yourself, as the updated `AGENTS.md` says. That keeps you reading every diff, which fits your roadmap rule about not copying blindly.
 
-| Branch | Purpose |
-| --- | --- |
-| `main` | What Vercel serves at devbuku.vercel.app. It changes only through a pull request |
-| `next-rebuild` | Integration branch for the whole rebuild |
-| `phase/<n>-<name>` | One short-lived branch per phase, for example `phase/1-design-tokens` |
+| Branch             | Purpose                                                                          |
+| ------------------ | -------------------------------------------------------------------------------- |
+| `main`             | What Vercel serves at devbuku.vercel.app. It changes only through a pull request |
+| `next-rebuild`     | Integration branch for the whole rebuild                                         |
+| `phase/<n>-<name>` | One short-lived branch per phase, for example `phase/1-design-tokens`            |
 
 Once, after Setup step 1, publish the tag and the integration branch, and make sure `package.json` has a `typecheck` script, which `create-next-app` does not add. Use `"typecheck": "tsc --noEmit"`.
 
@@ -110,13 +114,13 @@ git tag v2.0.0 && git push origin v2.0.0
 
 If you want a guard rail, turn on the setting that requires a pull request before merging into `main` in the repository's branch protection settings.
 
-| Situation | What to do |
-| --- | --- |
-| Edited a file and want it back | `git restore <file>` |
-| Staged the wrong file | `git restore --staged <file>` |
-| Last commit is not pushed yet and needs redoing | `git reset --soft HEAD~1`, then commit again |
-| Pushed a bad commit to your phase branch | `git revert <sha>` and push, or fix forward |
-| A bad merge reached `main` | `git revert -m 1 <merge-sha>`, or promote the previous deployment in Vercel |
+| Situation                                       | What to do                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| Edited a file and want it back                  | `git restore <file>`                                                        |
+| Staged the wrong file                           | `git restore --staged <file>`                                               |
+| Last commit is not pushed yet and needs redoing | `git reset --soft HEAD~1`, then commit again                                |
+| Pushed a bad commit to your phase branch        | `git revert <sha>` and push, or fix forward                                 |
+| A bad merge reached `main`                      | `git revert -m 1 <merge-sha>`, or promote the previous deployment in Vercel |
 
 Force-push only your own phase branch, with `git push --force-with-lease`, and never `main` or `next-rebuild`.
 
@@ -124,13 +128,13 @@ Force-push only your own phase branch, with `git push --force-with-lease`, and n
 
 The agent must only use facts from this section. Everything marked TBD stays marked TBD in the UI.
 
-| Project | Type and status | What it is | Stack | Links |
-| --- | --- | --- | --- | --- |
-| Pulse Check | Personal, starting December | Website uptime monitor: add a site, scheduled HTTP checks, status and latency history, dashboard, failure and recovery alerts | Node.js, TypeScript, PostgreSQL, Redis worker (confirm frontend and queue library) | Repo TBD, demo TBD |
-| Excalidraw clone (exbb) | Personal, in progress | Shared drawing whiteboard with rooms, auth and real-time collaboration, built as a Turborepo monorepo | Next.js, HTTP backend, WebSocket server, Prisma, PostgreSQL, Turborepo | github.com/devBuku/exbb, demo TBD |
-| rtcamern | Personal, done | Real-time chat with sign-in, instant messaging, online status, photo and video sharing | React 19, Vite, TypeScript, Tailwind, Express 5, Socket.IO, MongoDB, Clerk, Multer, ImageKit, Docker | Live: rtcamern.onrender.com, docs and code on GitHub (free host, first load can be slow) |
-| Swarlipi | Hackathon team, SIH 2023 national finalist | Turns a video into another language: transcribe, translate, re-voice, re-sync | Python, Flask, Whisper, Google Translate API, gTTS, pydub, moviepy | github.com/devBuku/swarlipi-full-project-demo |
-| College ERP | Final-year team of 5, private | Admissions, exams, attendance, fees, library and a resume ingestor that scores student resumes against each job listing | PostgreSQL, Express, React, Node.js, Redis, Prisma, Docker, Nginx, TypeScript, Tailwind, Zustand, TanStack Query, Zod, JWT | Private repo, walkthrough on request |
+| Project                 | Type and status                            | What it is                                                                                                                    | Stack                                                                                                                      | Links                                                                                    |
+| ----------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Pulse Check             | Personal, starting December                | Website uptime monitor: add a site, scheduled HTTP checks, status and latency history, dashboard, failure and recovery alerts | Node.js, TypeScript, PostgreSQL, Redis worker (confirm frontend and queue library)                                         | Repo TBD, demo TBD                                                                       |
+| Excalidraw clone (exbb) | Personal, in progress                      | Shared drawing whiteboard with rooms, auth and real-time collaboration, built as a Turborepo monorepo                         | Next.js, HTTP backend, WebSocket server, Prisma, PostgreSQL, Turborepo                                                     | github.com/devBuku/exbb, demo TBD                                                        |
+| rtcamern                | Personal, done                             | Real-time chat with sign-in, instant messaging, online status, photo and video sharing                                        | React 19, Vite, TypeScript, Tailwind, Express 5, Socket.IO, MongoDB, Clerk, Multer, ImageKit, Docker                       | Live: rtcamern.onrender.com, docs and code on GitHub (free host, first load can be slow) |
+| Swarlipi                | Hackathon team, SIH 2023 national finalist | Turns a video into another language: transcribe, translate, re-voice, re-sync                                                 | Python, Flask, Whisper, Google Translate API, gTTS, pydub, moviepy                                                         | github.com/devBuku/swarlipi-full-project-demo                                            |
+| College ERP             | Final-year team of 5, private              | Admissions, exams, attendance, fees, library and a resume ingestor that scores student resumes against each job listing       | PostgreSQL, Express, React, Node.js, Redis, Prisma, Docker, Nginx, TypeScript, Tailwind, Zustand, TanStack Query, Zod, JWT | Private repo, walkthrough on request                                                     |
 
 More, shown as a compact list: VagDevi.ai (college tech fest winner, React, Flask, Gemini API, MongoDB), Quickbute (food ordering with Stripe), Uber clone (in progress), Omegle clone (in progress), random-walk (C, SDL2, POSIX threads).
 
@@ -140,27 +144,27 @@ College ERP case study facts, from your resume and message. You wrote the librar
 
 Every metric is an object with `label`, `value`, `unit` and `status`, where status is either `measured` or `placeholder`. A placeholder renders in muted gray with a visible `[placeholder]` tag so nobody mistakes it for a measurement, which matches your own roadmap rule to include measurable claims only when measured.
 
-| Project | Metric examples | Status for now |
-| --- | --- | --- |
-| rtcamern | Your benchmark numbers (send them to me or paste them into the content file) | Measured once you provide them |
-| Pulse Check | Check interval, p95 check latency, checks per minute handled by one worker | Placeholder until measured |
-| Excalidraw clone | Message fan-out latency, concurrent users per room | Placeholder until measured |
-| College ERP, Swarlipi | No metrics yet | Omit rather than invent |
+| Project               | Metric examples                                                              | Status for now                 |
+| --------------------- | ---------------------------------------------------------------------------- | ------------------------------ |
+| rtcamern              | Your benchmark numbers (send them to me or paste them into the content file) | Measured once you provide them |
+| Pulse Check           | Check interval, p95 check latency, checks per minute handled by one worker   | Placeholder until measured     |
+| Excalidraw clone      | Message fan-out latency, concurrent users per room                           | Placeholder until measured     |
+| College ERP, Swarlipi | No metrics yet                                                               | Omit rather than invent        |
 
 ### Reference ceilings from public benchmarks
 
 These are other people's numbers on their hardware, so treat them as hypotheses to test, not as claims for the site. None of them may appear as your own measurement.
 
-| Technology | Published figure | Conditions and caveats | Source |
-| --- | --- | --- | --- |
-| Socket.IO (rtcamern, and exbb if it uses Socket.IO) | About 30,000 clients each receiving a 1 KB message every second from one Node process, which sat at 100% CPU. Heap was about 1.5 GB | One 4-core, 8 GB AWS c5a.xlarge, secure WebSockets behind a load balancer, 15-minute test. Overall machine CPU was only about 35% because one Node process uses one core | [benchmark repo](https://github.com/ezioda004/benchmark-socketio-uwebsockets) |
-| Socket.IO, OS limits | Stalls near 1,000 connections at the default open-files limit of 1,024, and near 28,000 at the default local-port range. Tuned, about 55,000 per incoming IP | From Socket.IO's own guide. The port limit matters mostly for a single load-test machine | [Socket.IO docs](https://socket.io/docs/v4/performance-tuning/) |
-| Socket.IO, rule of thumb | 10,000 to 30,000 concurrent connections per instance | A rough claim from a vendor that sells a competing service, not a measurement | [Ably](https://ably.com/topic/scaling-socketio) |
-| Plain WebSocket server (uWebSockets) | About 120,000 clients at roughly 70% Node CPU, about 150,000 at full CPU. The author reports about 5x Socket.IO | Same test and machine. Your roadmap does not name the WebSocket library for exbb, and the common `ws` package was not measured there | [benchmark repo](https://github.com/ezioda004/benchmark-socketio-uwebsockets) |
-| Redis (ERP, Pulse Check) | Without pipelining the docs example shows SET at 180,180 and LPUSH at 188,323 requests per second. With a pipeline of 16 on a MacBook Air 11 inch: SET 1.54 million, GET 1.81 million per second. About 50,000 queries per second held at over 60,000 connections | redis-benchmark on the docs authors' machines. Commands run on one thread, and the docs warn against extrapolating from these numbers | [Redis docs](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/) |
-| BullMQ on Node 24 (only if your queue library is BullMQ) | At concurrency 100: 30,102 jobs per second processed over 50,000 jobs, 34,176 over 100,000, about 11,100 when each job does CPU work, and 45,290 added per second in bulk | MacBook Pro M2 Pro with Redis in local Docker. The authors say real Redis latency and dedicated workers will change it | [BullMQ article](https://bullmq.io/articles/benchmarks/bunjs-vs-nodejs/) |
-| PostgreSQL (ERP, exbb, Pulse Check) | Default `max_connections` is 100 | Each connection is a separate OS process. A pooler such as PgBouncer lets thousands of clients share a small pool; one managed-database doc cites up to 10,000 client connections | [Snowflake guide](https://www.snowflake.com/en/developers/postgres/connection-management/), [Selectel docs](https://docs.selectel.ru/en/managed-databases/postgresql/connection-pooler/) |
-| Express HTTP, MongoDB | No figure | I did not find a source I would trust, so measure these yourself | None |
+| Technology                                               | Published figure                                                                                                                                                                                                                                                  | Conditions and caveats                                                                                                                                                            | Source                                                                                                                                                                                   |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Socket.IO (rtcamern, and exbb if it uses Socket.IO)      | About 30,000 clients each receiving a 1 KB message every second from one Node process, which sat at 100% CPU. Heap was about 1.5 GB                                                                                                                               | One 4-core, 8 GB AWS c5a.xlarge, secure WebSockets behind a load balancer, 15-minute test. Overall machine CPU was only about 35% because one Node process uses one core          | [benchmark repo](https://github.com/ezioda004/benchmark-socketio-uwebsockets)                                                                                                            |
+| Socket.IO, OS limits                                     | Stalls near 1,000 connections at the default open-files limit of 1,024, and near 28,000 at the default local-port range. Tuned, about 55,000 per incoming IP                                                                                                      | From Socket.IO's own guide. The port limit matters mostly for a single load-test machine                                                                                          | [Socket.IO docs](https://socket.io/docs/v4/performance-tuning/)                                                                                                                          |
+| Socket.IO, rule of thumb                                 | 10,000 to 30,000 concurrent connections per instance                                                                                                                                                                                                              | A rough claim from a vendor that sells a competing service, not a measurement                                                                                                     | [Ably](https://ably.com/topic/scaling-socketio)                                                                                                                                          |
+| Plain WebSocket server (uWebSockets)                     | About 120,000 clients at roughly 70% Node CPU, about 150,000 at full CPU. The author reports about 5x Socket.IO                                                                                                                                                   | Same test and machine. Your roadmap does not name the WebSocket library for exbb, and the common `ws` package was not measured there                                              | [benchmark repo](https://github.com/ezioda004/benchmark-socketio-uwebsockets)                                                                                                            |
+| Redis (ERP, Pulse Check)                                 | Without pipelining the docs example shows SET at 180,180 and LPUSH at 188,323 requests per second. With a pipeline of 16 on a MacBook Air 11 inch: SET 1.54 million, GET 1.81 million per second. About 50,000 queries per second held at over 60,000 connections | redis-benchmark on the docs authors' machines. Commands run on one thread, and the docs warn against extrapolating from these numbers                                             | [Redis docs](https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/)                                                                                     |
+| BullMQ on Node 24 (only if your queue library is BullMQ) | At concurrency 100: 30,102 jobs per second processed over 50,000 jobs, 34,176 over 100,000, about 11,100 when each job does CPU work, and 45,290 added per second in bulk                                                                                         | MacBook Pro M2 Pro with Redis in local Docker. The authors say real Redis latency and dedicated workers will change it                                                            | [BullMQ article](https://bullmq.io/articles/benchmarks/bunjs-vs-nodejs/)                                                                                                                 |
+| PostgreSQL (ERP, exbb, Pulse Check)                      | Default `max_connections` is 100                                                                                                                                                                                                                                  | Each connection is a separate OS process. A pooler such as PgBouncer lets thousands of clients share a small pool; one managed-database doc cites up to 10,000 client connections | [Snowflake guide](https://www.snowflake.com/en/developers/postgres/connection-management/), [Selectel docs](https://docs.selectel.ru/en/managed-databases/postgresql/connection-pooler/) |
+| Express HTTP, MongoDB                                    | No figure                                                                                                                                                                                                                                                         | I did not find a source I would trust, so measure these yourself                                                                                                                  | None                                                                                                                                                                                     |
 
 For Pulse Check, the work is mostly waiting on other sites, so a worker's ceiling is roughly its concurrency divided by the average check time. For example, 100 concurrent checks at 500 ms each is about 200 checks per second, which at a 60-second interval covers about 12,000 monitors. That is my arithmetic, an upper bound before database writes and network limits.
 
@@ -170,14 +174,14 @@ To get real numbers for the site, load-test rtcamern on your own VPS with Artill
 
 The page structure comes from laravel.com, and the look comes from the minimalist-ui skill plus your own rules: sharp square edges, monochrome, gray lines, subtle fast motion, light weight.
 
-| Laravel pattern | How it is used here |
-| --- | --- |
-| One-sentence hero with two links | Name, one line about backend and fullstack work, links to Projects and Resume |
-| Numbered feature list, 01 to 06 | "What I work on": numbered rows such as HTTP backends and auth, real-time with WebSockets, queues and Redis, databases, testing, deployment. Each row carries a status label, using or learning |
-| "FIG.01" technical figures | Inline SVG diagrams with a FIG label: ERP resume ingestor, Excalidraw event path, Pulse Check pipeline (labelled planned until built) |
-| Large metric callouts | Project metrics in a row, with the placeholder tag where unmeasured |
-| Writing list | Notes and blog index, hidden until there is a first post |
-| Multi-column footer | Pages, Elsewhere (GitHub, LinkedIn), Contact |
+| Laravel pattern                  | How it is used here                                                                                                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One-sentence hero with two links | Name, one line about backend and fullstack work, links to Projects and Resume                                                                                                                   |
+| Numbered feature list, 01 to 06  | "What I work on": numbered rows such as HTTP backends and auth, real-time with WebSockets, queues and Redis, databases, testing, deployment. Each row carries a status label, using or learning |
+| "FIG.01" technical figures       | Inline SVG diagrams with a FIG label: ERP resume ingestor, Excalidraw event path, Pulse Check pipeline (labelled planned until built)                                                           |
+| Large metric callouts            | Project metrics in a row, with the placeholder tag where unmeasured                                                                                                                             |
+| Writing list                     | Notes and blog index, hidden until there is a first post                                                                                                                                        |
+| Multi-column footer              | Pages, Elsewhere (GitHub, LinkedIn), Contact                                                                                                                                                    |
 
 ### Visual rules
 
@@ -303,16 +307,16 @@ One limit to understand first: counters kept in a serverless function's memory a
 
 Every problem the server reports follows this table. All JSON errors share one body shape: `{ "error": { "code": "...", "message": "..." } }`. Next.js already answers an unsupported method with a bare 405, and the plan replaces that with the JSON shape.
 
-| Situation | Status | Code | Notes |
-| --- | --- | --- | --- |
-| Unknown page URL | 404 | none | Styled HTML not-found page |
-| Unknown `/api/` path | 404 | `not_found` | JSON, any method |
-| Wrong HTTP method | 405 | `method_not_allowed` | Sets the `Allow` header |
-| Malformed JSON or failed validation | 400 | `bad_request` | Field names only, no stack |
-| Wrong `Content-Type` | 415 | `unsupported_media_type` |  |
-| Body over the size limit | 413 | `payload_too_large` | Default limit 10 KB |
-| Too many requests | 429 | `rate_limited` | Sets `Retry-After` in whole seconds |
-| Unexpected failure | 500 | `internal_error` | Generic message; details only in the server log |
+| Situation                           | Status | Code                     | Notes                                           |
+| ----------------------------------- | ------ | ------------------------ | ----------------------------------------------- |
+| Unknown page URL                    | 404    | none                     | Styled HTML not-found page                      |
+| Unknown `/api/` path                | 404    | `not_found`              | JSON, any method                                |
+| Wrong HTTP method                   | 405    | `method_not_allowed`     | Sets the `Allow` header                         |
+| Malformed JSON or failed validation | 400    | `bad_request`            | Field names only, no stack                      |
+| Wrong `Content-Type`                | 415    | `unsupported_media_type` |                                                 |
+| Body over the size limit            | 413    | `payload_too_large`      | Default limit 10 KB                             |
+| Too many requests                   | 429    | `rate_limited`           | Sets `Retry-After` in whole seconds             |
+| Unexpected failure                  | 500    | `internal_error`         | Generic message; details only in the server log |
 
 #### 9A: Pages and error boundaries
 
@@ -358,6 +362,7 @@ The last command should print a count of 200s followed by 429s, and a request af
 
 ```markdown
 ## API routes
+
 - Wrap every route handler in withErrorHandling and return errors only through lib/api/errors.
 - Validate every input with Zod. Parse bodies with parseJsonBody. Never trust path, query, header or body values.
 - Never return stack traces, internal messages or database errors to the client.
@@ -378,11 +383,11 @@ Sources: [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/verc
 
 The goal is that every behaviour this plan promises can be re-checked with one command, so you stop re-testing by hand. There are three layers.
 
-| Layer | Tool | What it checks | Where it lives |
-| --- | --- | --- | --- |
-| Unit | Vitest | One function or schema on its own | Next to the source, as `*.test.ts` |
-| Integration | Vitest | Route handlers, the request-interception file and components working with the real helpers | `tests/integration` |
-| End to end | Playwright | The built site in a real browser | `tests/e2e` |
+| Layer       | Tool       | What it checks                                                                             | Where it lives                     |
+| ----------- | ---------- | ------------------------------------------------------------------------------------------ | ---------------------------------- |
+| Unit        | Vitest     | One function or schema on its own                                                          | Next to the source, as `*.test.ts` |
+| Integration | Vitest     | Route handlers, the request-interception file and components working with the real helpers | `tests/integration`                |
+| End to end  | Playwright | The built site in a real browser                                                           | `tests/e2e`                        |
 
 What to mock: nothing from your own code. Fake only the clock, using Vitest fake timers, so the rate limiter can be tested without waiting. Pass environment values in explicitly. Mock `next/navigation` only where a component needs the router. The site makes no network calls, so there is nothing else to isolate.
 
@@ -478,13 +483,13 @@ Deploy it yourself, after Phases 9 and 10 pass. Use the Git and GitHub workflow 
 
 Your December roadmap makes Pulse Check and the Excalidraw clone the P0 work, so keep this site to about one phase per day in the 1:00 to 2:30 PM light-learning block. If time slips, ship after Phase 4 plus the Phase 11 deploy steps, then add figures, polish, SEO, error handling and tests afterwards. Do not leave Phases 9 and 10 for long, because they are what make the site safe to leave running.
 
-| What I need from you | Needed by | Why |
-| --- | --- | --- |
-| rtcamern benchmark numbers | Phase 2 | They become its measured metrics |
-| Pulse Check and exbb repo and demo links | Phase 2 | Links stay TBD until they exist |
-| Your role on the College ERP ingestor, and what Redis does there | Phases 2 and 5 | The case study and FIG.01 must be accurate |
-| Portrait photo | Phase 6 | One grayscale square crop |
-| Updated resume.pdf | Phase 6 | The old one lists your degree as expected 2026 |
-| Confirmation of the featured set | Before Phase 2 | Decides the grid on the home page |
+| What I need from you                                             | Needed by      | Why                                            |
+| ---------------------------------------------------------------- | -------------- | ---------------------------------------------- |
+| rtcamern benchmark numbers                                       | Phase 2        | They become its measured metrics               |
+| Pulse Check and exbb repo and demo links                         | Phase 2        | Links stay TBD until they exist                |
+| Your role on the College ERP ingestor, and what Redis does there | Phases 2 and 5 | The case study and FIG.01 must be accurate     |
+| Portrait photo                                                   | Phase 6        | One grayscale square crop                      |
+| Updated resume.pdf                                               | Phase 6        | The old one lists your degree as expected 2026 |
+| Confirmation of the featured set                                 | Before Phase 2 | Decides the grid on the home page              |
 
 The blog is out of scope here. When you are ready, it adds an `app/blog` route with MDX posts and route handlers, and nothing in Phases 0 to 11 needs to change for it. New route handlers should reuse the Phase 9 helpers.
