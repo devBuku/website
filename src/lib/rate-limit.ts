@@ -3,6 +3,9 @@ type Bucket = {
   resetAt: number;
 };
 
+export const DEFAULT_RATE_LIMIT_MAX = 60;
+export const DEFAULT_RATE_LIMIT_WINDOW_MS = 60_000;
+
 export type RateLimiterOptions = {
   max: number;
   windowMs: number;
@@ -67,4 +70,32 @@ export function createRateLimiter({
       return buckets.size;
     },
   };
+}
+
+function positiveNumber(value: string | undefined, fallback: number): number {
+  if (value === undefined || value.trim() === "") {
+    return fallback;
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+/**
+ * Builds a limiter from RATE_LIMIT_MAX and RATE_LIMIT_WINDOW_MS. Missing or
+ * non-numeric values fall back to 60 requests per minute. Taking the env object
+ * as a parameter keeps this testable without touching process.env.
+ */
+export function createRateLimiterFromEnv(
+  env: Record<string, string | undefined> = process.env,
+  now?: () => number,
+): RateLimiter {
+  return createRateLimiter({
+    max: positiveNumber(env.RATE_LIMIT_MAX, DEFAULT_RATE_LIMIT_MAX),
+    windowMs: positiveNumber(
+      env.RATE_LIMIT_WINDOW_MS,
+      DEFAULT_RATE_LIMIT_WINDOW_MS,
+    ),
+    now,
+  });
 }

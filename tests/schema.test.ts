@@ -105,4 +105,82 @@ describe("projectSchema", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it("accepts a valid project", () => {
+    expect(projectSchema.safeParse(projects[0]).success).toBe(true);
+  });
+
+  it("rejects a project with a missing slug", () => {
+    const result = projectSchema.safeParse({ ...projects[0], slug: undefined });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a project with an invalid URL", () => {
+    const result = projectSchema.safeParse({
+      ...projects[0],
+      links: { ...projects[0].links, repo: "not a url" },
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a project with an unknown kind", () => {
+    const result = projectSchema.safeParse({
+      ...projects[0],
+      kind: "volunteer",
+    });
+
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("project content invariants", () => {
+  type Project = (typeof projects)[number];
+
+  const hasLink = (project: Project) =>
+    [
+      project.links.repo,
+      project.links.demo,
+      project.links.docs,
+      project.links.note,
+    ].some((link) => link !== null);
+
+  it("uses a unique slug for every project", () => {
+    const slugs = projects.map((project) => project.slug);
+
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it("gives every featured project a summary and a link, a private flag or planned TBD links", () => {
+    for (const project of projects.filter((item) => item.featured)) {
+      expect(project.summary.length).toBeGreaterThan(0);
+
+      const plannedWithTbdLinks =
+        project.status === "planned" && !hasLink(project);
+
+      expect(hasLink(project) || project.private || plannedWithTbdLinks).toBe(
+        true,
+      );
+    }
+  });
+
+  it("gives every private project no code link", () => {
+    for (const project of projects.filter((item) => item.private)) {
+      expect(project.links.repo).toBeNull();
+    }
+  });
+});
+
+describe("metricSchema status", () => {
+  it("rejects a status that is neither measured nor placeholder", () => {
+    const result = metricSchema.safeParse({
+      label: "Uptime",
+      value: null,
+      unit: "%",
+      status: "unknown",
+    });
+
+    expect(result.success).toBe(false);
+  });
 });

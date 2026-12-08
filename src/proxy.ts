@@ -1,23 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { createRateLimiter } from "@/lib/rate-limit";
+import { createRateLimiterFromEnv } from "@/lib/rate-limit";
 
-const DEFAULT_MAX = 60;
-const DEFAULT_WINDOW_MS = 60_000;
-
-function positiveNumber(value: string | undefined, fallback: number): number {
-  if (value === undefined || value.trim() === "") {
-    return fallback;
-  }
-
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-}
-
-const limiter = createRateLimiter({
-  max: positiveNumber(process.env.RATE_LIMIT_MAX, DEFAULT_MAX),
-  windowMs: positiveNumber(process.env.RATE_LIMIT_WINDOW_MS, DEFAULT_WINDOW_MS),
-});
+const limiter = createRateLimiterFromEnv();
 
 function clientKey(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-for");
