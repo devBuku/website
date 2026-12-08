@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "create-readme": {
+      "commit": "8d5f0a6ce22af2bf95525d1a547fc59793f5cf9e",
+      "computedHash": "59e7a20cc6e183f31c0161a619b66f96d05656378c1cef886522b6845d33c953",
+      "skillPath": "skills/create-readme/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "minimalist-ui": {
+      "commit": "5e08c9383dc4ad7fc0df70e1ac8cfa09ec356305",
+      "computedHash": "4dabefab2ba3c0d776098b072f14aa7870b53a215609cb630f60cd88d220b113",
+      "skillPath": "skills/minimalist-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill-classics",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
